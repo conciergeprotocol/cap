@@ -45,9 +45,9 @@ export async function publicCheck(store, input, { check = checkDoor, now = Date.
   }
 }
 
-async function runFull(store, domain, { check, now, icon }) {
+async function runFull(store, domain, { check, now, icon, askAfterFailure = true }) {
   const mayAsk = async (cap) => !(await quiet(() => store.withCap(cap), [])).some((door) => fresh(door, now()))
-  const result = await check(domain, { mayAsk })
+  const result = await check(domain, { mayAsk, askAfterFailure })
   result.checkedAt = new Date(now()).toISOString()
   if (result.passed && result.asked) result.icon = await quiet(() => icon(result.domain || domain))
   await quiet(() => recordResult(store, result, now()))
@@ -145,7 +145,8 @@ export async function recheckDoor(store, door, { check = checkDoor, now = Date.n
         return { domain: door.domain, ran: 'file', status: file.passed ? 'passed' : 'failed' }
       }
     }
-    const result = await runFull(store, host, { check, now, icon })
+    // A recheck nobody is watching does not spend the owner's tokens on a door that already failed.
+    const result = await runFull(store, host, { check, now, icon, askAfterFailure: false })
     const status = result.throttled ? 'throttled' : result.skipped ? 'skipped' : result.passed ? 'passed' : 'failed'
     return { domain: door.domain, ran: 'full', status }
   } finally {

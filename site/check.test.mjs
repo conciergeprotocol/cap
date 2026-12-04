@@ -440,6 +440,19 @@ test('a login fails when the issuer differs, and the public reply is still check
   assert.ok(result.checks.some((check) => check.id === 'reply' && check.pass))
 })
 
+test('with askAfterFailure off, a door that already failed is not asked', async () => {
+  const door = loginDoor({
+    issuer: 'https://evil.example/oauth',
+    protected_resources: ['https://example.com/cap/v1'],
+  })
+  const result = await checkDoor('example.com', { ...door.deps, askAfterFailure: false })
+  assert.equal(result.passed, false)
+  assert.equal(result.asked, false)
+  const reply = result.checks.find((check) => check.id === 'reply')
+  assert.equal(reply.skipped, true)
+  assert.equal(result.skipped, undefined)
+})
+
 test('a login fails when protected_resources omits the CAP line', async () => {
   const result = await checkDoor('example.com', loginDoor({ issuer: 'https://example.com/oauth' }).deps)
   assert.equal(result.passed, false)
@@ -608,7 +621,7 @@ test('a POST without CAP headers must be a shaped 400', async () => {
   assert.match(result.checks.find((check) => check.id === 'shape').detail, /code/)
 })
 
-test('public caching of the help fails', async () => {
+test('public caching of the help is a tip, not a failure', async () => {
   const result = await checkDoor('example.com', {
     resolve: async () => ({ ok: true, addresses: ['8.8.8.8'] }),
     ask: false,
@@ -622,8 +635,10 @@ test('public caching of the help fails', async () => {
       return { ok: true, status: 404, headers: {}, body: '' }
     },
   })
-  assert.equal(result.passed, false)
-  assert.match(result.checks.find((check) => check.id === 'help').detail, /no-store/)
+  const card = result.checks.find((check) => check.id === 'card')
+  assert.equal(card.pass, true)
+  assert.match(card.tips.join(' '), /no-store/)
+  assert.equal(result.checks.some((check) => check.id === 'help'), false)
 })
 
 test('a poppy.json that points somewhere else fails', async () => {
