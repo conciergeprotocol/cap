@@ -10,7 +10,7 @@ Nothing in the protocol changes. A door that already follows it still passes.
 - When `agent.txt` has an `OAuth` line, the metadata has to include `device_authorization_endpoint`, `token_endpoint`, and `revocation_endpoint` as https URLs. `scopes_supported`, when set, may list only `read` and `write`.
 - The check fails when `GET {CAP}/actions`, `/tools`, `/cart`, `/checkout`, or `/books` returns JSON that is not a CAP message. The CAP URL serves `/messages` and `/confirmations`. A visiting agent sends a message.
 - A `POST` to `/messages` with no `CAP-Version` and no `CAP-From` must be `400` with `{"error": {"code", "message"}}`.
-- Help cached as `public` fails the check. CAP responses use `Cache-Control: no-store`.
+- Help cached as `public` is a tip in the check, not a failure, since December 3, 2026. CAP responses use `Cache-Control: no-store`.
 
 ## 1.0 Draft, November 14, 2026, listed in Poppy
 

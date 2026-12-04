@@ -83,11 +83,13 @@ export function parseHost(input) {
  * Read agent.txt, or the homepage link to it, ask one public question, and confirm the reply is private to the caller.
  * With `ask: false` it stops after agent.txt, so the owner's agent never runs.
  * `mayAsk(cap)` can veto the question for an endpoint that was asked recently.
+ * With `askAfterFailure: false` the question is not sent once an earlier check has failed.
  */
 export async function checkDoor(input, deps = {}) {
   const resolve = deps.resolve || resolvePublic
   const request = deps.request || pinnedRequest
   const asking = deps.ask !== false
+  const askAfterFailure = deps.askAfterFailure !== false
   const deadline = Date.now() + BUDGET_MS
   const checks = []
   const host = parseHost(input)
@@ -113,19 +115,16 @@ export async function checkDoor(input, deps = {}) {
     if (card.absent) missed.help = HELP
     return stop(missed)
   }
+  const helpCachingTip = `The help at ${card.cap} is publicly cacheable. Send Cache-Control: no-store on CAP responses.`
   if (!asking) {
-    checks.push({ id: 'card', title: 'agent.txt', pass: !card.asks || card.askExact, detail: card.asks && !card.askExact
-      ? `${card.detail} The Ask line must be copied exactly, with nothing added. It is the same on every door.`
-      : card.detail })
     const help = await readHelp(card.cap, card.addresses, request, deadline)
-    if (help.shared) {
-      checks.push({
-        id: 'help',
-        title: 'Help caching',
-        pass: false,
-        detail: `The help at ${card.cap} is publicly cacheable. Send Cache-Control: no-store on CAP responses.`,
-      })
+    const fileTips = help.shared ? [helpCachingTip] : []
+    const fileCheck = { id: 'card', title: 'agent.txt', pass: !card.asks || card.askExact, detail: [card.detail, ...fileTips].join(' ') }
+    if (fileTips.length) fileCheck.tips = fileTips
+    if (card.asks && !card.askExact) {
+      fileCheck.detail = `${fileCheck.detail} The Ask line must be copied exactly, with nothing added. It is the same on every door.`
     }
+    checks.push(fileCheck)
     await addLogin(checks, card, resolve, request, deadline)
     await addPoppy(checks, host.hostname, addresses.addresses, card, request, deadline)
     await addSurface(checks, card, request, deadline)
@@ -137,6 +136,7 @@ export async function checkDoor(input, deps = {}) {
   if (!help.ok) {
     tips.push(`A GET on ${card.cap} should return the plain-text help with status 200, so an agent that opens the URL learns to post to it.`)
   }
+  if (help.shared) tips.push(helpCachingTip)
   const cardCheck = { id: 'card', title: 'agent.txt', pass: true, detail: [card.detail, ...tips].join(' ') }
   if (tips.length) cardCheck.tips = tips
   if (card.asks && !card.askExact) {
@@ -144,17 +144,11 @@ export async function checkDoor(input, deps = {}) {
     cardCheck.detail = `${cardCheck.detail} The Ask line must be copied exactly, with nothing added. It is the same on every door.`
   }
   checks.push(cardCheck)
-  if (help.shared) {
-    checks.push({
-      id: 'help',
-      title: 'Help caching',
-      pass: false,
-      detail: `The help at ${card.cap} is publicly cacheable. Send Cache-Control: no-store on CAP responses.`,
-    })
-  }
   await addLogin(checks, card, resolve, request, deadline)
   await addPoppy(checks, host.hostname, addresses.addresses, card, request, deadline)
   await addSurface(checks, card, request, deadline)
+  const notAsked = { id: 'reply', title: 'A public reply', pass: false, skipped: true, detail: 'Not asked, because a check above failed.' }
+  if (!askAfterFailure && !checks.every((check) => check.pass)) return stop(notAsked)
   if (deps.mayAsk && !(await deps.mayAsk(card.cap))) {
     const detail = `${card.cap} answered a check in the last 10 minutes, so it was not asked again.`
     return stop({ id: 'reply', title: 'A public reply', pass: false, skipped: true, detail }, { skipped: true, throttled: true })
@@ -162,6 +156,7 @@ export async function checkDoor(input, deps = {}) {
 
   const shape = await requestShape(card.cap, card.addresses, request, deadline)
   if (shape) checks.push(shape)
+  if (!askAfterFailure && shape && !shape.pass) return stop(notAsked)
 
   asked = true
   const reply = await ask(card.cap, card.addresses, request, deadline)
