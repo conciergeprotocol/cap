@@ -1,54 +1,78 @@
-# Demos
+<section class="hero hero-compact">
+<p class="hero-pill"><span>Live</span>Three working doors</p>
 
-Three live doors. Each one shows a different job: a stay, a purchase, and a company site. The [directory](/directory) lists every site that passes the check. These three are a place to start.
+# See CAP in action.
 
-CAP does not require Cosmic, or any other vendor.
+<p class="lede">A stay, a purchase, and a company site. Ask on each site, or send the same question through its door from any agent.</p>
 
-<div class="paths">
-<a href="#marlow"><span>Stay</span><strong>Marlow</strong><p>A public catalog of homes, then a guest login for one person's stay.</p></a>
-<a href="#swsh"><span>Purchase</span><strong>SWSH</strong><p>A server-side bag, a confirm step, and payment on the site.</p></a>
-<a href="#cosmic"><span>Company</span><strong>Cosmic</strong><p>Answers from the product and the docs, on the company's own site.</p></a>
-</div>
+<p class="hero-cta"><a class="cta" href="#marlow">Try a door</a><a class="cta-alt" href="/directory">Browse the directory</a></p>
+</section>
+
+<section class="band demo">
+<div>
+<p class="demo-kind">Stay</p>
 
 ## Marlow
 
-<figure class="demo-shot"><a href="https://marlow.cosmic.site/"><img src="/demos/marlow.jpg" width="1280" height="575" alt="The Marlow homepage: homes in Sonoma County, with Orchard House, Cinder Cabin, and Bodega Bluff"></a></figure>
+<p>A vacation-rental site. A public question is answered from the catalog. A question about one guest's stay waits for that guest to sign in. Bookings are simulated.</p>
 
-[Marlow](https://marlow.cosmic.site/) is a vacation-rental site. A public question is answered from the catalog. A question about one guest's stay waits for that guest to log in. Bookings are simulated.
+<ul class="demo-asks">
+<li><span>Ask</span>Four people, Sonoma, three nights: two bedrooms, a hot tub, under $1,200.</li>
+<li><span>Sign in</span>Sign in as <code>maya</code> / <code>maya</code>, then ask: What are my arrival instructions?</li>
+<li><span>Act</span>Extend my stay by one night. The change waits for the guest to approve it.</li>
+</ul>
 
-Ask on the site, or send the same question through the door:
+<p class="split-links"><a href="https://marlow.cosmic.site/">Open the site</a><a href="/check?domain=marlow.cosmic.site">Check this door</a><a href="https://github.com/cosmic-community/marlow">Source</a></p>
+</div>
+<a class="demo-shot" href="https://marlow.cosmic.site/"><img src="/demos/marlow.jpg" width="1280" height="575" alt="The Marlow homepage: homes in Sonoma County, with Orchard House, Cinder Cabin, and Bodega Bluff"></a>
+</section>
 
-- What stays are available?
-- Four people, Sonoma, three nights: two bedrooms, a hot tub, under $1,200.
-- Sign in as `maya` / `maya`, then ask: What are my arrival instructions?
-
-A change, such as extending the stay or cancelling, waits for the guest to approve it.
-
-[Open the site](https://marlow.cosmic.site/) · [Check this door](https://conciergeprotocol.org/check?domain=marlow.cosmic.site) · [Source](https://github.com/cosmic-community/marlow)
+<section class="band demo demo-flip">
+<div>
+<p class="demo-kind">Purchase</p>
 
 ## SWSH
 
-<figure class="demo-shot"><a href="https://swsh.cosmic.site/products"><img src="/demos/swsh.jpg" width="1280" height="700" alt="The SWSH product list: socks, a runner, a court shoe, and a low-stock sneaker"></a></figure>
+<p>A store. The bag is stored on the server, so the shopper's browser and their agent change the same bag. Checkout does not charge by itself: the door returns a confirmation, the shopper pays on the site through Stripe, and the agent reads the order number when payment finishes.</p>
 
-[SWSH](https://swsh.cosmic.site/) is a store. The bag is stored on the server, so the shopper's browser and their agent change the same bag. Checkout does not charge by itself. The door returns a confirmation, the shopper pays on the site through Stripe, and the agent reads the order number when payment finishes.
+<ul class="demo-asks">
+<li><span>Ask</span>What shoes do you have?</li>
+<li><span>Sign in</span>Sign in and allow changes to your bag.</li>
+<li><span>Act</span>Add the Pegasus 41 in size 10 to my bag, then check out.</li>
+</ul>
 
-- What shoes do you have?
-- Sign in and allow changes, then ask: Add the Pegasus 41 in size 10 to my bag.
-- Check out.
+<p class="split-links"><a href="https://swsh.cosmic.site/">Open the site</a><a href="/check?domain=swsh.cosmic.site">Check this door</a><a href="https://github.com/cosmic-community/nike-clone-9c2g">Source</a></p>
+</div>
+<a class="demo-shot" href="https://swsh.cosmic.site/products"><img src="/demos/swsh.jpg" width="1280" height="700" alt="The SWSH product list: socks, a runner, a court shoe, and a low-stock sneaker"></a>
+</section>
 
-[Open the site](https://swsh.cosmic.site/) · [Check this door](https://conciergeprotocol.org/check?domain=swsh.cosmic.site) · [Source](https://github.com/cosmic-community/nike-clone-9c2g)
+<section class="band demo">
+<div>
+<p class="demo-kind">Company</p>
 
 ## Cosmic
 
-<figure class="demo-shot"><a href="https://www.cosmicjs.com/"><img src="/demos/cosmic.jpg" width="1280" height="800" alt="The Cosmic homepage, with the chat open over a dashboard of blog posts"></a></figure>
+<p>The company site. Ask about the product, the docs, or a plan. A question about an account asks you to sign in first.</p>
 
-[Cosmic](https://www.cosmicjs.com/) is the company site. Ask about the product, the docs, or a plan. A question about an account asks you to log in.
+<ul class="demo-asks">
+<li><span>Ask</span>What is a bucket?</li>
+<li><span>Ask</span>How do I add a CAP door to a site?</li>
+<li><span>Sign in</span>Sign in to your Cosmic account, then ask about your projects.</li>
+</ul>
 
-- What is a bucket?
-- How do I add a CAP door to a site?
+<p class="split-links"><a href="https://www.cosmicjs.com/">Open the site</a><a href="/check?domain=www.cosmicjs.com">Check this door</a></p>
+</div>
+<a class="demo-shot" href="https://www.cosmicjs.com/"><img src="/demos/cosmic.jpg" width="1280" height="800" alt="The Cosmic homepage, with the chat open over a dashboard of blog posts"></a>
+</section>
 
-[Open the site](https://www.cosmicjs.com/) · [Check this door](https://conciergeprotocol.org/check?domain=www.cosmicjs.com)
+<section class="band closing">
 
-## Run a door yourself
+## Run a door yourself.
 
-The [store example](examples/store) is the same path on your machine: a public product question, a login, and an order. The [Next.js example](examples/next) is the door as a route in an app.
+<p class="section-lede">These demos are not the only doors. The <a href="/directory">directory</a> lists every site that passes the check, and CAP does not require Cosmic, or any other vendor.</p>
+
+<div class="paths">
+<a href="https://github.com/conciergeprotocol/cap/tree/main/examples/store"><span>Example</span><strong>Store</strong><p>The same path on your machine: a public product question, a login, and an order.</p></a>
+<a href="https://github.com/conciergeprotocol/cap/tree/main/examples/next"><span>Example</span><strong>Next.js</strong><p>The door as a route in a Next.js app.</p></a>
+</div>
+</section>

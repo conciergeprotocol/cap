@@ -5,7 +5,27 @@
   "framework": null,
   "cleanUrls": true,
   "redirects": [
-    { "source": "/owners", "destination": "/publish", "permanent": true }
+    { "source": "/owners", "destination": "/docs/publish", "permanent": true },
+    { "source": "/publish", "destination": "/docs/publish", "permanent": true },
+    { "source": "/publish.md", "destination": "/docs/publish.md", "permanent": true },
+    { "source": "/callers", "destination": "/docs/callers", "permanent": true },
+    { "source": "/callers.md", "destination": "/docs/callers.md", "permanent": true },
+    { "source": "/spec", "destination": "/docs/spec", "permanent": true },
+    { "source": "/spec.md", "destination": "/docs/spec.md", "permanent": true },
+    { "source": "/usage", "destination": "/docs/usage", "permanent": true },
+    { "source": "/usage.md", "destination": "/docs/usage.md", "permanent": true },
+    { "source": "/login", "destination": "/docs/login", "permanent": true },
+    { "source": "/login.md", "destination": "/docs/login.md", "permanent": true },
+    { "source": "/benchmark", "destination": "/docs/benchmark", "permanent": true },
+    { "source": "/benchmark.md", "destination": "/docs/benchmark.md", "permanent": true },
+    { "source": "/efficiency", "destination": "/docs/efficiency", "permanent": true },
+    { "source": "/efficiency.md", "destination": "/docs/efficiency.md", "permanent": true },
+    { "source": "/concepts", "destination": "/docs/concepts", "permanent": true },
+    { "source": "/concepts.md", "destination": "/docs/concepts.md", "permanent": true },
+    { "source": "/concepts/messages", "destination": "/docs/concepts/messages", "permanent": true },
+    { "source": "/concepts/messages.md", "destination": "/docs/concepts/messages.md", "permanent": true },
+    { "source": "/concepts/access", "destination": "/docs/concepts/access", "permanent": true },
+    { "source": "/concepts/access.md", "destination": "/docs/concepts/access.md", "permanent": true }
   ],
   "rewrites": [
     { "source": "/cap/v1", "destination": "https://dapi.cosmicjs.com/v3/cap/v1/ck_02ab6bf29e54a4eeac6654f912281f34" },

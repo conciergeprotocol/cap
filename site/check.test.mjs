@@ -362,7 +362,7 @@ test('a large 404 page reports the 404 and where to read about agent.txt', async
   assert.equal(card.id, 'card')
   assert.equal(card.status, 404)
   assert.match(card.detail, /No agent\.txt at https:\/\/example\.com\/agent\.txt/)
-  assert.match(card.help, /conciergeprotocol\.org\/spec#front-door/)
+  assert.match(card.help, /conciergeprotocol\.org\/docs\/spec#front-door/)
 })
 
 test('an agent.txt over the size limit fails without a help link', async () => {

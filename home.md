@@ -5,7 +5,7 @@
 
 <p class="lede">CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.</p>
 
-<p class="hero-cta"><a class="cta" href="/publish">Publish a door</a><a class="cta-alt" href="/callers">Call a door</a></p>
+<p class="hero-cta"><a class="cta" href="/docs/publish">Publish a door</a><a class="cta-alt" href="/docs/callers">Call a door</a></p>
 </section>
 
 <section class="band">
@@ -30,7 +30,7 @@ A visiting agent reads `agent.txt`, sends a message to your CAP URL, and gets a 
 
 Your tools, keys, and data stay on your servers. CAP does not require Cosmic, or any other vendor.
 
-<p class="split-links"><a href="/publish">Publish a door</a><a href="/spec">Read the specification</a></p>
+<p class="split-links"><a href="/docs/publish">Publish a door</a><a href="/docs/spec">Read the specification</a></p>
 
 </div>
 <div>
@@ -56,7 +56,7 @@ Spec: https://conciergeprotocol.org/cap.txt
 
 <figure class="bench-replay" data-replay></figure>
 
-<p class="section-more"><a href="/benchmark">See the benchmark</a></p>
+<p class="section-more"><a href="/docs/benchmark">See the benchmark</a></p>
 </section>
 
 <section class="band">
@@ -68,7 +68,7 @@ Spec: https://conciergeprotocol.org/cap.txt
 <div class="doors">
 <a href="/demos#marlow"><img src="/demos/marlow.jpg" width="1280" height="575" alt="The Marlow homepage"><span>Stay</span><strong>Marlow</strong><p>Vacation rentals, then a guest login for one person's stay.</p></a>
 <a href="/demos#swsh"><img src="/demos/swsh.jpg" width="1280" height="700" alt="The SWSH product list"><span>Purchase</span><strong>SWSH</strong><p>A shared bag, a confirm step, and payment on the site.</p></a>
-<a href="/demos#cosmic"><img src="/demos/cosmic.jpg" width="1280" height="700" alt="The Cosmic website"><span>Company</span><strong>Cosmic</strong><p>Answers from the product and docs, plus account actions.</p></a>
+<a href="/demos#cosmic"><img src="/demos/cosmic.jpg" width="1280" height="800" alt="The Cosmic website"><span>Company</span><strong>Cosmic</strong><p>Answers from the product and docs, plus account actions.</p></a>
 </div>
 
 <p class="section-more"><a href="/directory">Browse the directory</a><a href="/check">Check your site</a></p>
@@ -81,8 +81,8 @@ Spec: https://conciergeprotocol.org/cap.txt
 <p class="section-lede"><a href="https://blog.cloudflare.com/agentic-web/">Cloudflare reports</a> that daily requests from AI agents on its network grew more than 1,700% over the past year, and <a href="https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf">Meta said</a> more than 10 million people set up its Muse agent in about six weeks, with shopping the most common use.</p>
 
 <div class="paths">
-<a href="/publish"><span>Websites</span><strong>Publish a door</strong><p>Give agents your answer, from your content, then add login and actions when you are ready.</p></a>
-<a href="/callers"><span>AI agents</span><strong>Call a door</strong><p>Ask a company's agent directly, with the client library or the MCP server.</p></a>
+<a href="/docs/publish"><span>Websites</span><strong>Publish a door</strong><p>Give agents your answer, from your content, then add login and actions when you are ready.</p></a>
+<a href="/docs/callers"><span>AI agents</span><strong>Call a door</strong><p>Ask a company's agent directly, with the client library or the MCP server.</p></a>
 </div>
 
 <p class="foundation">CAP is headed to a neutral foundation. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 is final, the specification, the reference code, and the trademarks move to the foundation. <a href="/governance#foundation">Read the commitment</a>.</p>

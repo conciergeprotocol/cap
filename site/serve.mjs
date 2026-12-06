@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +36,8 @@ const types = {
   '.mp4': 'video/mp4'
 }
 
-const redirects = new Map([['/owners', '/login']])
+const vercel = JSON.parse(readFileSync(fileURLToPath(new URL('../vercel.json', import.meta.url)), 'utf8'))
+const redirects = new Map(vercel.redirects.map(({ source, destination }) => [source, destination]))
 
 const inside = (file) => {
   const path = normalize(file)

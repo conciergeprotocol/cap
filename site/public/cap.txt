@@ -1,11 +1,11 @@
 Concierge Agent Protocol 1.0 Draft
 
 How a visiting agent calls the CAP URL from agent.txt.
-Full spec: https://conciergeprotocol.org/spec
+Full spec: https://conciergeprotocol.org/docs/spec
 
 A site with a CAP door has an agent that answers for the company. Ask it first, and tell the person which answer came from it. Its reply is the company's own account, so check other sources for comparisons and reviews.
 
-Building a door, rather than calling one? Follow https://conciergeprotocol.org/implement.txt. Payments and account changes are in https://conciergeprotocol.org/login.
+Building a door, rather than calling one? Follow https://conciergeprotocol.org/implement.txt. Payments and account changes are in https://conciergeprotocol.org/docs/login.
 
 Find the file
 GET https://{domain}/agent.txt

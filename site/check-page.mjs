@@ -5,7 +5,7 @@ import { siteIconScript } from './directory-page.mjs'
 export function checkPageBody() {
   return `<h1>Is your website CAP-able?</h1>
 <p>Enter a domain. This page reads <code>agent.txt</code>, sends one public question, and reports what passed. The question is "${QUESTION}" from <code>${CALLER}</code>. A result is shared for ${RESULT_TTL_S / 60} minutes, so your agent answers at most once in that window however many people check.</p>
-<p>A door that passes joins the <a href="/directory">directory</a>. After that, it is rechecked when its entry or the directory is viewed, at most once a day, and the question goes out once every ${ASK_EVERY_DAYS} days at most. <a href="/publish#how-the-check-treats-your-door">How the check treats your door</a>.</p>
+<p>A door that passes joins the <a href="/directory">directory</a>. After that, it is rechecked when its entry or the directory is viewed, at most once a day, and the question goes out once every ${ASK_EVERY_DAYS} days at most. <a href="/docs/publish#how-the-check-treats-your-door">How the check treats your door</a>.</p>
 <form class="check-form">
 <label for="domain">Domain</label>
 <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" required>
@@ -88,7 +88,7 @@ export function checkPageBody() {
     command.code.textContent = 'npx create-cap-door ' + domain
     var more = document.createElement('p')
     var guide = document.createElement('a')
-    guide.href = '/publish#start-from-your-website'
+    guide.href = '/docs/publish#start-from-your-website'
     guide.textContent = 'Start from your website'
     more.append(guide, ' covers deploying it.')
     block.append(title, command.block, more)
@@ -167,7 +167,7 @@ export function checkPageBody() {
     } else {
       note.append('Fix the failed rows, then open this page again. To add CAP, follow ')
       var guide = document.createElement('a')
-      guide.href = '/publish'
+      guide.href = '/docs/publish'
       guide.textContent = 'Publish a door'
       note.append(guide, ', or hand your coding assistant ')
       var prompt = document.createElement('a')
@@ -230,7 +230,7 @@ export function checkPageBody() {
     var more = document.createElement('p')
     more.append('Keep the line visible. ')
     var guide = document.createElement('a')
-    guide.href = '/publish#5-add-the-badge'
+    guide.href = '/docs/publish#5-add-the-badge'
     guide.textContent = 'Why it is not hidden'
     more.append(guide, '.')
     block.append(title, picker, snippet.block, more)
