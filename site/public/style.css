@@ -270,7 +270,7 @@ button.search-open {
   flex: none;
   align-items: center;
   gap: 8px;
-  width: min(420px, 36vw);
+  width: min(240px, 22vw);
   height: 36px;
   margin-left: auto;
   padding: 0 10px 0 12px;
@@ -2350,17 +2350,14 @@ footer a {
   text-decoration: none;
 }
 
-.top-nav a:hover {
+.top-nav a:hover,
+.top-nav a[aria-current='page'] {
   background: var(--nav-active);
   color: var(--fg);
 }
 
 .landing .menu {
   display: none !important;
-}
-
-.landing button.search-open {
-  width: min(240px, 22vw);
 }
 
 .landing-page {
