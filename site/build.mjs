@@ -12,9 +12,12 @@ import { createCssVariablesTheme, createHighlighter } from 'shiki'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'site', 'dist')
 const repo = 'https://github.com/conciergeprotocol/cap'
+const tagline = 'Let any AI agent do business with your company.'
+const siteDescription = 'CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.'
 
 const pages = [
-  { src: 'home.md', route: '/', file: 'index.html' },
+  { src: 'home.md', route: '/', file: 'index.html', description: siteDescription },
+  { src: 'docs.md', route: '/docs', file: 'docs.html' },
   {
     src: 'publish.md',
     route: '/publish',
@@ -55,7 +58,7 @@ const pages = [
     src: 'brand.md',
     route: '/brand',
     file: 'brand.html',
-    description: 'The CAP mascot, mark, icon, and colors, with guidance for using them.'
+    description: 'The CAP logo, mark, app icon, colors, and badge, with guidance for using them.'
   }
 ]
 
@@ -351,7 +354,7 @@ var navToken=0;
 function visit(href, fromPop){
 var url=new URL(href,location.href);
 var path=cleanPath(url.pathname);
-if(path==='/'||path==='/benchmark'||path==='/check'||path==='/directory'||path==='/chat'||path.indexOf('/readiness')===0){
+if(document.body.classList.contains('landing')||path==='/'||path==='/benchmark'||path==='/check'||path==='/directory'||path==='/chat'||path.indexOf('/readiness')===0){
 if(fromPop) location.reload(); else location.assign(url.pathname+url.search+url.hash);
 return;
 }
@@ -408,7 +411,7 @@ const filmTag = (src, poster) =>
   `<figure class="film"><video controls playsinline preload="metadata" poster="${poster}"><source src="${src}" type="video/mp4"></video></figure>\n`
 
 const films = {
-  '/': {
+  '/docs': {
     marker: 'cap-explainer.jpg',
     html: filmTag('https://media.conciergeprotocol.org/cap-explainer.mp4?v=20261027b', filmPoster)
   },
@@ -418,20 +421,11 @@ const films = {
   }
 }
 
-// On the home page the video thumbnail becomes the player, then the prompt follows. On the owner guides the prompt opens the first section.
-const promptAnchor = { '/': '<ul', '/publish': '<h2', '/login': '<h2' }
-// The homepage leads with the mascot beside the title and tagline.
-const withMascot = (body, route) => {
-  if (route !== '/') return body
-  const stripped = body
-    .replace(/<p[^>]*>\s*<img[^>]*mascot[^>]*>\s*<\/p>\n?/, '')
-    .replace(/<img[^>]*mascot[^>]*>\n?/, '')
-  const start = stripped.indexOf('<h1')
-  const end = stripped.indexOf('</p>')
-  if (start === -1 || end === -1 || end < start) return stripped
-  const close = end + '</p>'.length
-  return `${stripped.slice(0, start)}<div class="intro"><img class="mascot" src="/mascot-capybara.png" width="444" height="460" alt=""><div>${stripped.slice(start, close)}</div></div>${stripped.slice(close)}`
-}
+// On the docs overview the video thumbnail becomes the player, after the prompt. On the owner guides the prompt opens the first section.
+const promptAnchor = { '/docs': '<figure class="film"', '/publish': '<h2', '/login': '<h2' }
+
+const logoMark = (size) =>
+  `<svg class="mark" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.106 33.177A16 16 0 1 1 37.106 14.823" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="24" cy="24" r="5" fill="#DFA75C"/></svg>`
 
 const badgeSnippet = (file, format, domain = 'harborgoods.example') => {
   const door = `https://${domain}/agent.txt`
@@ -486,8 +480,11 @@ const withBadgeTabs = (body) => {
 
 const withPrompt = (body, route) => {
   if (route === '/publish') body = withBadgeTabs(body)
-  body = withMascot(body, route)
-  if (route === '/') body = body.replace('<div class="proof" data-proof></div>', proofBlock)
+  if (route === '/') {
+    body = body
+      .replace('<div class="proof" data-proof></div>', proofBlock)
+      .replace('<div class="codeblock-bar">Text</div>', '<div class="codeblock-bar">agent.txt</div>')
+  }
   const filmForRoute = films[route]
   if (filmForRoute) {
     const at = body.indexOf(filmForRoute.marker)
@@ -600,7 +597,7 @@ const navGroups = [
   {
     label: 'Get started',
     items: [
-      { route: '/', label: 'Overview', hint: 'What CAP is, and where to start' },
+      { route: '/docs', label: 'Overview', hint: 'What CAP is, and where to start' },
       { route: '/publish', label: 'Publish a door', hint: 'Make a website agent-ready' },
       { route: '/callers', label: 'Call a door', hint: 'Client library and MCP server' },
       { route: '/check', label: 'Check a site', hint: 'See whether a domain passes' },
@@ -630,11 +627,11 @@ const navGroups = [
     label: 'About',
     items: [
       { route: '/introducing', label: 'Introducing CAP', hint: 'The announcement' },
-      { route: '/white-paper', label: 'White paper', hint: 'Why a front door for agents' },
+      { route: '/white-paper', label: 'White paper', hint: 'Why companies need a concierge for agents' },
       { route: '/governance', label: 'Governance', hint: 'Stewardship and the foundation' },
       { route: '/security', label: 'Security', hint: 'How to report a vulnerability' },
       { route: '/changelog', label: 'Changelog', hint: 'What changed in the draft' },
-      { route: '/brand', label: 'Brand', hint: 'Mascot, mark, and colors' },
+      { route: '/brand', label: 'Brand', hint: 'Logo, colors, and badge' },
       { route: '/chat', label: 'Chat with Cap', hint: 'Ask about the protocol' }
     ]
   }
@@ -723,9 +720,19 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
+const footer = `<footer>
+<p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
+<div class="footer-end">
+<a class="footer-badge" href="/publish#5-add-the-badge" title="Add this badge to your site"><img src="/badge.svg" width="156" height="22" alt="Agents welcome: CAP"></a>
+<p><a href="${repo}">GitHub</a> · <a href="/agent.txt">agent.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/brand">Brand</a></p>
+</div>
+</footer>`
+
 const layout = ({ title, body, route, toc = '', description: pageDescription, markdownPath = '' }) => {
-  const pageTitle = route === '/' ? 'Concierge Agent Protocol (CAP)' : `${escape(title)} · Concierge Agent Protocol`
-  const description = escape(pageDescription || 'Concierge Agent Protocol (CAP): the front door to your website, for every AI agent. Share results, not credentials.')
+  const landing = route === '/'
+  const pageTitle = landing ? `CAP: ${tagline.replace(/\.$/, '')}` : `${escape(title)} · Concierge Agent Protocol`
+  const description = escape(pageDescription || `Concierge Agent Protocol (CAP): ${siteDescription}`)
+  const content = withEyebrow(placePageCopy(withPrompt(body, route), route, markdownPath), route)
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -738,14 +745,15 @@ const layout = ({ title, body, route, toc = '', description: pageDescription, ma
 <meta property="og:title" content="${pageTitle}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="https://conciergeprotocol.org${route}">
-<meta property="og:image" content="${filmPoster}">
-<meta property="og:image:width" content="1920">
-<meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="CAP: the front door to your website, for every AI agent.">
+<meta property="og:image" content="${origin}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CAP: ${tagline}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${pageTitle}">
 <meta name="twitter:description" content="${description}">
-<meta name="twitter:image" content="${filmPoster}">
+<meta name="twitter:image" content="${origin}/og.png">
+<link rel="icon" href="/brand/cap-app-icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48">
 <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -755,11 +763,12 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 <script>${themeBoot}</script>
 <script defer src="https://insights.cosmicinsights.dev/script.js" data-project="6adfae1516f02035ccd183e8"></script>
 </head>
-<body>
+<body${landing ? ' class="landing"' : ''}>
 <a class="skip" href="#content">Skip to content</a>
 <header class="topbar">
 <button type="button" class="menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>', 20)}${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
-<a class="brand" href="/"><img class="mark" src="/mark.png" width="320" height="320" alt="">CAP <span class="badge">1.0 Draft</span></a>
+<a class="brand" href="/" aria-label="CAP home">${logoMark(26)}<span class="wordmark">CAP</span><span class="badge">1.0 Draft</span></a>
+${landing ? '<nav class="top-nav" aria-label="Site"><a href="/docs">Docs</a><a href="/spec">Spec</a><a href="/directory">Directory</a><a href="/governance">Governance</a></nav>' : ''}
 <button type="button" class="search-open">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search docs</span><kbd>Ctrl K</kbd></button>
 <div class="topbar-end">
 <a class="top-link" href="/chat"${route === '/chat' ? ' aria-current="page"' : ''}>Chat</a>
@@ -767,7 +776,13 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 ${themeControl}
 </div>
 </header>
-<button type="button" class="nav-backdrop" aria-label="Close menu" tabindex="-1"></button>
+${landing ? `<div class="landing-page">
+<main id="content">
+${content}
+</main>
+${footer}
+</div>
+` : `<button type="button" class="nav-backdrop" aria-label="Close menu" tabindex="-1"></button>
 <div class="shell">
 <aside class="sidebar" id="site-menu">
 <nav class="sidenav" aria-label="Documentation">${sidebarNav(route)}</nav>
@@ -778,22 +793,16 @@ ${themeControl}
 <div class="frame">
 <div class="column">
 <main id="content">
-${withEyebrow(placePageCopy(withPrompt(body, route), route, markdownPath), route)}
+${content}
 ${pager(route)}
 </main>
-<footer>
-<p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>.</p>
-<div class="footer-end">
-<a class="footer-badge" href="/publish#5-add-the-badge" title="Add this badge to your site"><img src="/badge.svg" width="156" height="22" alt="Agents welcome: CAP"></a>
-<p><a href="${repo}">GitHub</a> · <a href="/agent.txt">agent.txt</a> · <a href="/llms.txt">llms.txt</a></p>
-</div>
-</footer>
+${footer}
 </div>
 ${toc}
 </div>
 </div>
 </div>
-<div class="search" hidden>
+`}<div class="search" hidden>
 <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search docs">
 <div class="search-field">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 18)}<input type="search" placeholder="Search docs" aria-label="Search docs" autocomplete="off" spellcheck="false"><button type="button" class="search-clear" hidden aria-label="Clear search">${icon('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</button><button type="button" class="search-close" aria-label="Close search">${icon('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>
 <div class="search-list"></div>
@@ -889,7 +898,7 @@ for (const tool of toolPages) {
 const indexLines = [
   '# Concierge Agent Protocol',
   '',
-  '> The front door to your website, for every AI agent.',
+  `> ${tagline} ${siteDescription}`,
   '',
   '## For agents',
   '',

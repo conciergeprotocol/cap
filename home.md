@@ -1,47 +1,89 @@
-# Concierge Agent Protocol (CAP)
+<section class="hero">
+<p class="hero-pill"><span>Open standard</span>Concierge Agent Protocol 1.0 Draft</p>
 
-**The front door to your website, for every AI agent.**
+# Let any AI agent do business with your company.
 
-Let AI agents ask your business directly. Your agent answers from your catalog, docs, and records, with a link to the product, plan, or booking page on your site. When a person is logged in, their agent can ask about their own account and make the changes they approve.
+<p class="lede">CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.</p>
 
-<p class="hero-cta"><a class="cta" href="/publish">Make your website agent-ready</a><a class="cta-alt" href="#see-cap-in-action">See CAP in action</a></p>
+<p class="hero-cta"><a class="cta" href="/publish">Publish a door</a><a class="cta-alt" href="/callers">Call a door</a></p>
+</section>
 
-### See CAP in action
+<section class="band">
+
+## One door. A concierge behind it.
+
+<p class="section-lede">Websites were built for people clicking through pages. For an agent, that means scraping, guessing, and filling in forms that break. CAP gives every agent a direct line to your company, answered by an agent you run.</p>
+
+<div class="verbs">
+<div><span class="verb-n">01</span><strong>Ask</strong><p>Agents ask your company directly. Your agent answers from your catalog, docs, and policies, with a link to the right page on your site.</p><q>Four people, Sonoma, three nights, under $1,200.</q></div>
+<div><span class="verb-n">02</span><strong>Sign in</strong><p>A person signs in once with OAuth and grants read or write access. Their agent sees their account, and nobody else's.</p><q>What are my arrival instructions?</q></div>
+<div><span class="verb-n">03</span><strong>Act</strong><p>With the person's approval, the agent books, updates, and buys. Anything hard to undo waits for them to confirm.</p><q>Add the Pegasus 41 in size 10 to my bag.</q></div>
+</div>
+</section>
+
+<section class="band split">
+<div>
+
+## One file at your domain root.
+
+A visiting agent reads `agent.txt`, sends a message to your CAP URL, and gets a reply from your agent. Add an `OAuth` line, and a signed-in person's agent can work with their account.
+
+Your tools, keys, and data stay on your servers. CAP does not require Cosmic, or any other vendor.
+
+<p class="split-links"><a href="/publish">Publish a door</a><a href="/spec">Read the specification</a></p>
+
+</div>
+<div>
+
+```text
+Protocol: CAP/1.0
+Name: Harbor Goods
+Ask: This site's agent answers questions for the company. POST your question to the CAP URL plus /messages, as JSON {"message": "..."}, with headers CAP-Version: 1.0 and CAP-From: agent:{your-id}.
+Chat: https://harborgoods.example/chat
+CAP: https://harborgoods.example/cap/v1
+OAuth: https://harborgoods.example/oauth
+Spec: https://conciergeprotocol.org/cap.txt
+```
+
+</div>
+</section>
+
+<section class="band">
+
+## Same answers. A fraction of the cost.
 
 <div class="proof" data-proof></div>
 
-The same shopping question, read from the site and asked through CAP. [See the benchmark](benchmark/README.md).
-
 <figure class="bench-replay" data-replay></figure>
 
-Three live doors are on the [demos](/demos) page: a vacation rental, a store, and a company site. CAP does not require Cosmic, or any other vendor.
+<p class="section-more"><a href="/benchmark">See the benchmark</a></p>
+</section>
 
-The stewardship is temporary. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 is final, the specification, the reference code, and the trademarks move to a neutral foundation. [Read the commitment](/governance#foundation).
+<section class="band">
 
-### Why websites publish a door
+## Doors that are open today.
 
-<div class="benefits">
-<div><strong>Own your answers</strong><p>Agents get your catalog, docs, and policies, not a guess from your pages.</p></div>
-<div><strong>Link buyers to the right page</strong><p>Replies link to the product, plan, or booking page on your site.</p></div>
-<div><strong>See what they ask</strong><p>Every question comes to your agent, so you know what people want.</p></div>
+<p class="section-lede">Every site in the directory passed the check: it publishes <code>agent.txt</code>, answers a public question, and keeps each reply private to the agent that asked.</p>
+
+<div class="doors">
+<a href="/demos#marlow"><img src="/demos/marlow.jpg" width="1280" height="575" alt="The Marlow homepage"><span>Stay</span><strong>Marlow</strong><p>Vacation rentals, then a guest login for one person's stay.</p></a>
+<a href="/demos#swsh"><img src="/demos/swsh.jpg" width="1280" height="700" alt="The SWSH product list"><span>Purchase</span><strong>SWSH</strong><p>A shared bag, a confirm step, and payment on the site.</p></a>
+<a href="/demos#cosmic"><img src="/demos/cosmic.jpg" width="1280" height="700" alt="The Cosmic website"><span>Company</span><strong>Cosmic</strong><p>Answers from the product and docs, plus account actions.</p></a>
 </div>
 
-A person's agent is already on its way to your site. [Cloudflare reports](https://blog.cloudflare.com/agentic-web/) that daily requests from AI agents on its network grew more than 1,700% over the past year, and [Meta said](https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf) on October 21, 2026 that more than 10 million people had set up its Muse agent in about six weeks, with shopping the most common use.
+<p class="section-more"><a href="/directory">Browse the directory</a><a href="/check">Check your site</a></p>
+</section>
 
-### Start here
+<section class="band closing">
 
-You publish one text file, `agent.txt`. A visiting agent reads it, sends a message, and gets a reply. Your tools, keys, and data stay on your servers.
+## Agents are already on their way.
+
+<p class="section-lede"><a href="https://blog.cloudflare.com/agentic-web/">Cloudflare reports</a> that daily requests from AI agents on its network grew more than 1,700% over the past year, and <a href="https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf">Meta said</a> more than 10 million people set up its Muse agent in about six weeks, with shopping the most common use.</p>
 
 <div class="paths">
-<a href="/publish"><span>Websites</span><strong>Publish a door</strong><p>Give agents your answer, from your content, with a link to buy or book.</p></a>
+<a href="/publish"><span>Websites</span><strong>Publish a door</strong><p>Give agents your answer, from your content, then add login and actions when you are ready.</p></a>
 <a href="/callers"><span>AI agents</span><strong>Call a door</strong><p>Ask a company's agent directly, with the client library or the MCP server.</p></a>
-<a href="/check"><span>Verify</span><strong>Check a site</strong><p>Read its agent.txt, ask one public question, and see what passed.</p></a>
-<a href="/directory"><span>Live doors</span><strong>Directory</strong><p>Sites whose front door passes the check.</p></a>
-<a href="/demos"><span>Try one</span><strong>Demos</strong><p>A rental, a store, and a company site, each with a working door.</p></a>
-<a href="/spec"><span>Contract</span><strong>Specification</strong><p>Messages, access, and the rules a door and a caller both follow.</p></a>
-<a href="/benchmark"><span>Proof</span><strong>Benchmark</strong><p>The same shopping question, through CAP, fetching, and browsing.</p></a>
-<a href="/login"><span>Accounts</span><strong>Add login</strong><p>A person's agent can ask about their account and make the changes they approve.</p></a>
-<a href="/concepts"><span>Model</span><strong>Concepts</strong><p>One message in, one reply out, and the access that shapes it.</p></a>
 </div>
 
-[![Play the CAP explainer: the front door to your website, for every AI agent](site/public/cap-explainer.jpg)](https://media.conciergeprotocol.org/cap-explainer.mp4?v=20261027a)
+<p class="foundation">CAP is headed to a neutral foundation. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 is final, the specification, the reference code, and the trademarks move to the foundation. <a href="/governance#foundation">Read the commitment</a>.</p>
+</section>
