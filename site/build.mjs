@@ -20,35 +20,35 @@ const pages = [
   { src: 'docs.md', route: '/docs', file: 'docs.html' },
   {
     src: 'publish.md',
-    route: '/publish',
-    file: 'publish.html',
+    route: '/docs/publish',
+    file: 'docs/publish.html',
     description: 'Give AI agents your answer, from your own content, with a link to the product, plan, or booking page on your site. One file and two endpoints.'
   },
-  { src: 'callers.md', route: '/callers', file: 'callers.html' },
+  { src: 'callers.md', route: '/docs/callers', file: 'docs/callers.html' },
   {
     src: 'demos.md',
     route: '/demos',
     file: 'demos.html',
     description: 'Three live doors: Marlow for a stay, SWSH for a purchase, and Cosmic for a company site. The directory lists every site that passes.'
   },
-  { src: 'spec.md', route: '/spec', file: 'spec.html' },
-  { src: 'usage.md', route: '/usage', file: 'usage.html' },
-  { src: 'login.md', route: '/login', file: 'login.html' },
+  { src: 'spec.md', route: '/docs/spec', file: 'docs/spec.html' },
+  { src: 'usage.md', route: '/docs/usage', file: 'docs/usage.html' },
+  { src: 'login.md', route: '/docs/login', file: 'docs/login.html' },
   {
     src: 'benchmark/README.md',
-    route: '/benchmark',
-    file: 'benchmark.html',
+    route: '/docs/benchmark',
+    file: 'docs/benchmark.html',
     description: 'Same answers, a fifth of the cost, a third of the steps. 861 frozen runs compare asking a store through CAP with fetching its pages and browsing them.'
   },
   {
     src: 'efficiency.md',
-    route: '/efficiency',
-    file: 'efficiency.html',
+    route: '/docs/efficiency',
+    file: 'docs/efficiency.html',
     description: 'Counting both the visiting agent and the site, a CAP answer took about 19,000 tokens, against 48,000 to fetch a realistic site and 112,000 to browse it. Where it saves, where it does not, and what that does not show.'
   },
-  { src: 'concepts/README.md', route: '/concepts', file: 'concepts.html' },
-  { src: 'concepts/messages.md', route: '/concepts/messages', file: 'concepts/messages.html' },
-  { src: 'concepts/access.md', route: '/concepts/access', file: 'concepts/access.html' },
+  { src: 'concepts/README.md', route: '/docs/concepts', file: 'docs/concepts.html' },
+  { src: 'concepts/messages.md', route: '/docs/concepts/messages', file: 'docs/concepts/messages.html' },
+  { src: 'concepts/access.md', route: '/docs/concepts/access', file: 'docs/concepts/access.html' },
   { src: 'article/introducing-the-concierge-agent-protocol.md', route: '/introducing', file: 'introducing.html' },
   { src: 'article/white-paper.md', route: '/white-paper', file: 'white-paper.html' },
   { src: 'GOVERNANCE.md', route: '/governance', file: 'governance.html' },
@@ -353,7 +353,7 @@ var navToken=0;
 function visit(href, fromPop){
 var url=new URL(href,location.href);
 var path=cleanPath(url.pathname);
-if(document.body.classList.contains('landing')||path==='/'||path==='/benchmark'||path==='/check'||path==='/directory'||path==='/chat'||path.indexOf('/readiness')===0){
+if(document.body.classList.contains('landing')||path==='/'||path==='/demos'||path==='/docs/benchmark'||path==='/check'||path==='/directory'||path==='/chat'||path.indexOf('/readiness')===0){
 if(fromPop) location.reload(); else location.assign(url.pathname+url.search+url.hash);
 return;
 }
@@ -413,14 +413,14 @@ const films = {
     marker: 'cap-explainer.jpg',
     html: filmTag('https://media.conciergeprotocol.org/cap-explainer.mp4?v=20261027b', filmPoster)
   },
-  '/callers': {
+  '/docs/callers': {
     marker: 'cap-fanout.png',
     html: filmTag('/cap-fanout.mp4', '/cap-fanout.png')
   }
 }
 
 // On the docs overview the video thumbnail becomes the player, after the prompt. On the owner guides the prompt opens the first section.
-const promptAnchor = { '/docs': '<figure class="film"', '/publish': '<h2', '/login': '<h2' }
+const promptAnchor = { '/docs': '<figure class="film"', '/docs/publish': '<h2', '/docs/login': '<h2' }
 
 const logoMark = (size) =>
   `<svg class="mark" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.106 33.177A16 16 0 1 1 37.106 14.823" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="24" cy="24" r="5" fill="#DFA75C"/></svg>`
@@ -477,7 +477,7 @@ const withBadgeTabs = (body) => {
 }
 
 const withPrompt = (body, route) => {
-  if (route === '/publish') body = withBadgeTabs(body)
+  if (route === '/docs/publish') body = withBadgeTabs(body)
   if (route === '/') {
     body = body
       .replace('<div class="proof" data-proof></div>', proofBlock)
@@ -517,7 +517,7 @@ const embedScript = (target) =>
 const benchAssets = (json) => `<script type="application/json" id="bench-data">${json}</script>\n<script src="/benchmark.js" defer></script>\n`
 const pageAssets = {
   '/': benchAssets(replayData),
-  '/benchmark': benchAssets(benchmarkData)
+  '/docs/benchmark': benchAssets(benchmarkData)
 }
 
 const mcpCommand = 'npx -y @conciergeprotocol/mcp'
@@ -596,29 +596,29 @@ const navGroups = [
     label: 'Get started',
     items: [
       { route: '/docs', label: 'Overview', hint: 'What CAP is, and where to start' },
-      { route: '/publish', label: 'Publish a door', hint: 'Make a website agent-ready' },
-      { route: '/callers', label: 'Call a door', hint: 'Client library and MCP server' },
+      { route: '/docs/publish', label: 'Publish a door', hint: 'Make a website agent-ready' },
+      { route: '/docs/callers', label: 'Call a door', hint: 'Client library and MCP server' },
       { route: '/check', label: 'Check a site', hint: 'See whether a domain passes' },
-      { route: '/readiness', label: 'Agent readiness', hint: 'Score how ready a store is for AI shopping agents' },      { route: '/directory', label: 'Directory', hint: 'Sites with a passing front door' },
-      { route: '/demos', label: 'Demos', hint: 'A rental, a store, and a company site' }
+      { route: '/readiness', label: 'Agent readiness', hint: 'Score how ready a store is for AI shopping agents' },
+      { route: '/directory', label: 'Directory', hint: 'Sites with a passing front door' }
     ]
   },
   {
     label: 'Guides',
     items: [
-      { route: '/login', label: 'Add login', hint: 'Account questions and approval' },
-      { route: '/usage', label: 'Usage', hint: 'Requests and responses' },
-      { route: '/concepts', label: 'Concepts', hint: 'Messages and access' },
-      { route: '/concepts/messages', label: 'Messages', hint: 'One question and its reply' },
-      { route: '/concepts/access', label: 'Access', hint: 'Public questions and account questions' }
+      { route: '/docs/login', label: 'Add login', hint: 'Account questions and approval' },
+      { route: '/docs/usage', label: 'Usage', hint: 'Requests and responses' },
+      { route: '/docs/concepts', label: 'Concepts', hint: 'Messages and access' },
+      { route: '/docs/concepts/messages', label: 'Messages', hint: 'One question and its reply' },
+      { route: '/docs/concepts/access', label: 'Access', hint: 'Public questions and account questions' }
     ]
   },
   {
     label: 'Reference',
     items: [
-      { route: '/spec', label: 'Specification', hint: 'The contract for a door and a caller' },
-      { route: '/benchmark', label: 'Benchmark', hint: 'Cost and steps against fetching and browsing' },
-      { route: '/efficiency', label: 'Efficiency', hint: 'Where a CAP answer uses fewer tokens' }
+      { route: '/docs/spec', label: 'Specification', hint: 'The contract for a door and a caller' },
+      { route: '/docs/benchmark', label: 'Benchmark', hint: 'Cost and steps against fetching and browsing' },
+      { route: '/docs/efficiency', label: 'Efficiency', hint: 'Where a CAP answer uses fewer tokens' }
     ]
   },
   {
@@ -667,7 +667,7 @@ const searchBlurbs = {
 }
 
 const searchIndexJson = JSON.stringify(
-  flatNav.map((item) => ({
+  [...flatNav, { route: '/demos', label: 'Demos', group: 'Get started', hint: 'A rental, a store, and a company site' }].map((item) => ({
     route: item.route,
     label: item.label,
     group: item.group,
@@ -709,7 +709,7 @@ const withEyebrow = (html, route) => {
 }
 
 const placePageCopy = (body, route, markdownPath) => {
-  if (route === '/' || route === '/chat' || route === '/directory' || !markdownPath) return body
+  if (landingRoutes.includes(route) || route === '/chat' || route === '/directory' || !markdownPath) return body
   const at = body.indexOf('<h1')
   const end = at === -1 ? -1 : body.indexOf('</h1>', at)
   const copy = pageCopy(markdownPath)
@@ -718,20 +718,21 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
+const landingRoutes = ['/', '/demos']
 const topNav = [['/docs', 'Docs'], ['/demos', 'Demos'], ['/chat', 'Chat']]
 const topNavCurrent = (href, route) => (href === '/docs' ? !['/', ...topNav.map(([path]) => path).filter((path) => path !== '/docs')].includes(route) : href === route)
 
 const footer = `<footer>
 <p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
 <div class="footer-end">
-<a class="footer-badge" href="/publish#5-add-the-badge" title="Add this badge to your site"><img src="/badge.svg" width="156" height="22" alt="Agents welcome: CAP"></a>
+<a class="footer-badge" href="/docs/publish#5-add-the-badge" title="Add this badge to your site"><img src="/badge.svg" width="156" height="22" alt="Agents welcome: CAP"></a>
 <p><a href="${repo}">GitHub</a> · <a href="/agent.txt">agent.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/brand">Brand</a></p>
 </div>
 </footer>`
 
 const layout = ({ title, body, route, toc = '', description: pageDescription, markdownPath = '' }) => {
-  const landing = route === '/'
-  const pageTitle = landing ? `CAP: ${tagline.replace(/\.$/, '')}` : `${escape(title)} · Concierge Agent Protocol`
+  const landing = landingRoutes.includes(route)
+  const pageTitle = route === '/' ? `CAP: ${tagline.replace(/\.$/, '')}` : `${escape(title)} · Concierge Agent Protocol`
   const description = escape(pageDescription || `Concierge Agent Protocol (CAP): ${siteDescription}`)
   const content = withEyebrow(placePageCopy(withPrompt(body, route), route, markdownPath), route)
   return `<!doctype html>

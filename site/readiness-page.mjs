@@ -11,7 +11,7 @@ export function readinessPageBody() {
 <div id="readiness-out" data-readiness="check"></div>
 <section class="readiness-next">
 <h2>Next steps</h2>
-<p>To add a door, follow <a href="/publish">Publish a door</a>, then run the <a href="/check">door check</a>. A site that passes is listed in the <a href="/directory">directory</a>.</p>
+<p>To add a door, follow <a href="/docs/publish">Publish a door</a>, then run the <a href="/check">door check</a>. A site that passes is listed in the <a href="/directory">directory</a>.</p>
 </section>
 <section>
 <h2>Methodology</h2>
@@ -19,7 +19,7 @@ export function readinessPageBody() {
 <table>
 <thead><tr><th>Check</th><th>Points</th></tr></thead>
 <tbody>
-<tr><td>Agent door, in any protocol. A discovery file earns 15: a <a href="/spec#front-door">CAP</a> <code>agent.txt</code>, a Poppy <code>/.well-known/poppy.json</code>, or an A2A <code>/.well-known/agent-card.json</code>. Listing UCP tools earns 25. The full 35 needs an endpoint that answers: a CAP door answers a public question, an A2A endpoint answers <code>message/send</code>, or a UCP catalog search such as <code>search_catalog</code> returns products. Checkout and other write tools are not called. A protocol the checker cannot call yet still earns the 15.</td><td>35</td></tr>
+<tr><td>Agent door, in any protocol. A discovery file earns 15: a <a href="/docs/spec#front-door">CAP</a> <code>agent.txt</code>, a Poppy <code>/.well-known/poppy.json</code>, or an A2A <code>/.well-known/agent-card.json</code>. Listing UCP tools earns 25. The full 35 needs an endpoint that answers: a CAP door answers a public question, an A2A endpoint answers <code>message/send</code>, or a UCP catalog search such as <code>search_catalog</code> returns products. Checkout and other write tools are not called. A protocol the checker cannot call yet still earns the 15.</td><td>35</td></tr>
 <tr><td><code>llms.txt</code> is present (6). A page written for this site earns the other 4. The stock Agent Instructions template stays at 6.</td><td>10</td></tr>
 <tr><td>Catalog or index. A store: <code>products.json</code> with price and availability earns 20, price without availability 14, and a sitemap of product URLs 8. Any other site: a sitemap of its pages (12) and one source an agent can read in a single request (8): an RSS, Atom, or JSON feed, an OpenAPI spec, or <code>llms-full.txt</code>.</td><td>20</td></tr>
 <tr><td>robots.txt allows GPTBot (4), ClaudeBot (4), PerplexityBot (4), and Google-Extended (3). If robots.txt allows them but a firewall blocks this checker, the check fails.</td><td>15</td></tr>
@@ -45,7 +45,7 @@ Methodology v4 weights: agent door 35, llms.txt 10, catalog or index 20, AI craw
 
 API: POST https://conciergeprotocol.org/api/readiness with {"domain": "example.com"}. GET https://conciergeprotocol.org/api/readiness?domains=a.com,b.com returns stored results with monthly history.
 
-To add a door, see https://conciergeprotocol.org/publish.
+To add a door, see https://conciergeprotocol.org/docs/publish.
 `
 }
 
@@ -88,7 +88,7 @@ export function readinessShare({ domain, result, shell = '' }) {
 <a class="brand" href="/">CAP</a>
 <div class="topbar-end">
 <a class="top-link" href="/readiness">Check a domain</a>
-<a class="top-link" href="/publish">Publish a door</a>
+<a class="top-link" href="/docs/publish">Publish a door</a>
 </div>
 </header>
 <main id="content" class="readiness-share">

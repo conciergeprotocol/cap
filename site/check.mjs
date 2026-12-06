@@ -14,7 +14,7 @@ const CARD_MAX = 16_384
 const PAGE_MAX = 256 * 1024
 const BODY_MAX = 65_536
 const ID = /^msg_[A-Za-z0-9_-]{8,64}$/
-const HELP = 'https://conciergeprotocol.org/spec#front-door'
+const HELP = 'https://conciergeprotocol.org/docs/spec#front-door'
 const WAIT_CODES = new Set(['rate_limited', 'unavailable'])
 
 const blocked = new BlockList()
