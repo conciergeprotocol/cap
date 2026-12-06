@@ -369,7 +369,7 @@ var frame=document.querySelector('.frame'),nextToc=doc.querySelector('.toc'),toc
 if(nextToc){if(tocEl)tocEl.replaceWith(nextToc);else if(frame)frame.appendChild(nextToc)}else if(tocEl)tocEl.remove();
 document.title=doc.title;
 document.querySelectorAll('.sidenav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
-document.querySelectorAll('.top-nav a').forEach(function(link){var p=cleanPath(link.pathname),on=p==='/docs'?path!=='/'&&path!=='/chat':p===path;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+document.querySelectorAll('.top-nav a').forEach(function(link){var p=cleanPath(link.pathname),on=p==='/docs'?['/','/demos','/chat'].indexOf(path)===-1:p===path;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 if(!fromPop) history.pushState({cap:1},'',url.pathname+url.search+url.hash);
 closeSearch();
 setMenu(false);
@@ -718,8 +718,8 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
-const topNav = [['/docs', 'Docs'], ['/chat', 'Chat']]
-const topNavCurrent = (href, route) => (href === '/docs' ? route !== '/' && route !== '/chat' : href === route)
+const topNav = [['/docs', 'Docs'], ['/demos', 'Demos'], ['/chat', 'Chat']]
+const topNavCurrent = (href, route) => (href === '/docs' ? !['/', ...topNav.map(([path]) => path).filter((path) => path !== '/docs')].includes(route) : href === route)
 
 const footer = `<footer>
 <p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
