@@ -747,7 +747,7 @@ const footer = `<footer>
 </footer>`
 
 const layout = ({ title, body, route, toc = '', description: pageDescription, markdownPath = '' }) => {
-  const article = articleRoutes.includes(route)
+  const article = articleRoutes.includes(route) || route === '/chat'
   const landing = landingRoutes.includes(route) || article
   const pageTitle = route === '/' ? `CAP: ${tagline.replace(/\.$/, '')}` : `${escape(title)} · Concierge Agent Protocol`
   const description = escape(pageDescription || `Concierge Agent Protocol (CAP): ${siteDescription}`)
