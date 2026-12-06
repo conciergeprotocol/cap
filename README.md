@@ -1,12 +1,17 @@
 # Concierge Agent Protocol (CAP)
 
-**The front door to your website, for every AI agent.**
-
 <p align="center">
-  <img src="site/public/mascot-capybara.png" alt="A capybara dressed as a concierge, in a CAP cap with a crossed-keys lapel pin" width="180">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/public/brand/cap-logo-dark.png">
+    <img src="site/public/brand/cap-logo.png" alt="CAP" width="240">
+  </picture>
 </p>
 
-A website publishes one text file, `agent.txt`. A visiting AI agent reads it, sends the person's question to the site's own agent, and gets a reply from the company's catalog, docs, and records, with a link to the right product, plan, or booking page. The company's tools, keys, and data stay on its servers.
+**Let any AI agent do business with your company.**
+
+CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.
+
+A website publishes one text file, `agent.txt`. A visiting AI agent reads it, sends the person's question to the site's own agent, and gets a reply from the company's catalog, docs, and records, with a link to the right product, plan, or booking page. With login, a person's agent can work with their own account and make the changes they approve. The company's tools, keys, and data stay on its servers.
 
 **Status: Draft. Version 1.0.** The full overview is at [conciergeprotocol.org](https://conciergeprotocol.org). Feedback is welcome in [issues](https://github.com/conciergeprotocol/cap/issues).
 

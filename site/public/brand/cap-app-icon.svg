@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" role="img" aria-label="CAP">
+<rect width="48" height="48" rx="11" fill="#182746"/>
+<g transform="translate(9 9) scale(0.625)">
+<path d="M37.106 33.177A16 16 0 1 1 37.106 14.823" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+<circle cx="24" cy="24" r="5" fill="#DFA75C"/>
+</g>
+</svg>

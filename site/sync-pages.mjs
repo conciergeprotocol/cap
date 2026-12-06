@@ -23,6 +23,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Keep this aligned with the pages in site/build.mjs.
 const sources = [
   { src: 'home.md', route: '/' },
+  { src: 'docs.md', route: '/docs' },
   { src: 'publish.md', route: '/publish', description: 'Give AI agents your answer, from your own content, with a link to the product, plan, or booking page on your site. One file and two endpoints.' },
   { src: 'callers.md', route: '/callers' },
   { src: 'demos.md', route: '/demos', description: 'Three live doors: Marlow for a stay, SWSH for a purchase, and Cosmic for a company site. The directory lists every site that passes.' },
@@ -38,7 +39,7 @@ const sources = [
   { src: 'GOVERNANCE.md', route: '/governance' },
   { src: 'SECURITY.md', route: '/security' },
   { src: 'CHANGELOG.md', route: '/changelog' },
-  { src: 'brand.md', route: '/brand', description: 'The CAP mascot, mark, icon, and colors, with guidance for using them.' }
+  { src: 'brand.md', route: '/brand', description: 'The CAP logo, mark, app icon, colors, and badge, with guidance for using them.' }
 ]
 
 const typeDef = {
