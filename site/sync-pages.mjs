@@ -34,6 +34,7 @@ const sources = [
   { src: 'concepts/README.md', route: '/docs/concepts' },
   { src: 'concepts/messages.md', route: '/docs/concepts/messages' },
   { src: 'concepts/access.md', route: '/docs/concepts/access' },
+  { src: 'about.md', route: '/about', description: 'Why CAP exists, who looks after it, and how to use its name and logo. Created by Cosmic, headed to a neutral foundation.' },
   { src: 'article/introducing-the-concierge-agent-protocol.md', route: '/introducing' },
   { src: 'article/white-paper.md', route: '/white-paper' },
   { src: 'GOVERNANCE.md', route: '/governance' },

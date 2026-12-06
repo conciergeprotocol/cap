@@ -49,6 +49,12 @@ const pages = [
   { src: 'concepts/README.md', route: '/docs/concepts', file: 'docs/concepts.html' },
   { src: 'concepts/messages.md', route: '/docs/concepts/messages', file: 'docs/concepts/messages.html' },
   { src: 'concepts/access.md', route: '/docs/concepts/access', file: 'docs/concepts/access.html' },
+  {
+    src: 'about.md',
+    route: '/about',
+    file: 'about.html',
+    description: 'Why CAP exists, who looks after it, and how to use its name and logo. Created by Cosmic, headed to a neutral foundation.'
+  },
   { src: 'article/introducing-the-concierge-agent-protocol.md', route: '/introducing', file: 'introducing.html' },
   { src: 'article/white-paper.md', route: '/white-paper', file: 'white-paper.html' },
   { src: 'GOVERNANCE.md', route: '/governance', file: 'governance.html' },
@@ -353,7 +359,7 @@ var navToken=0;
 function visit(href, fromPop){
 var url=new URL(href,location.href);
 var path=cleanPath(url.pathname);
-if(document.body.classList.contains('landing')||path==='/'||path==='/demos'||path==='/docs/benchmark'||path==='/check'||path==='/directory'||path==='/chat'||path.indexOf('/readiness')===0){
+if(document.body.classList.contains('landing')||path.indexOf('/docs')!==0||path==='/docs/benchmark'){
 if(fromPop) location.reload(); else location.assign(url.pathname+url.search+url.hash);
 return;
 }
@@ -369,7 +375,7 @@ var frame=document.querySelector('.frame'),nextToc=doc.querySelector('.toc'),toc
 if(nextToc){if(tocEl)tocEl.replaceWith(nextToc);else if(frame)frame.appendChild(nextToc)}else if(tocEl)tocEl.remove();
 document.title=doc.title;
 document.querySelectorAll('.sidenav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
-document.querySelectorAll('.top-nav a').forEach(function(link){var p=cleanPath(link.pathname),on=p==='/docs'?['/','/demos','/chat'].indexOf(path)===-1:p===path;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+document.querySelectorAll('.top-nav a').forEach(function(link){var p=cleanPath(link.pathname),on=p==='/docs';if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 if(!fromPop) history.pushState({cap:1},'',url.pathname+url.search+url.hash);
 closeSearch();
 setMenu(false);
@@ -621,19 +627,17 @@ const navGroups = [
       { route: '/docs/efficiency', label: 'Efficiency', hint: 'Where a CAP answer uses fewer tokens' }
     ]
   },
-  {
-    label: 'About',
-    items: [
-      { route: '/introducing', label: 'Introducing CAP', hint: 'The announcement' },
-      { route: '/white-paper', label: 'White paper', hint: 'Why companies need a concierge for agents' },
-      { route: '/governance', label: 'Governance', hint: 'Stewardship and the foundation' },
-      { route: '/security', label: 'Security', hint: 'How to report a vulnerability' },
-      { route: '/changelog', label: 'Changelog', hint: 'What changed in the draft' },
-      { route: '/brand', label: 'Brand', hint: 'Logo, colors, and badge' },
-      { route: '/chat', label: 'Chat with Cap', hint: 'Ask about the protocol' }
-    ]
-  }
 ]
+
+const aboutPages = [
+  { route: '/introducing', label: 'Introducing CAP', hint: 'The announcement' },
+  { route: '/white-paper', label: 'White paper', hint: 'Why companies need a concierge for agents' },
+  { route: '/governance', label: 'Governance', hint: 'Stewardship and the foundation' },
+  { route: '/security', label: 'Security', hint: 'How to report a vulnerability' },
+  { route: '/changelog', label: 'Changelog', hint: 'What changed in the draft' },
+  { route: '/brand', label: 'Brand', hint: 'Logo, colors, and badge' }
+]
+const articleRoutes = aboutPages.map((page) => page.route)
 
 const plainText = (markdown) =>
   markdown
@@ -662,12 +666,19 @@ const flatNav = navGroups.flatMap((group) => group.items.map((item) => ({ ...ite
 
 const searchBlurbs = {
   '/check': 'Enter a domain. The checker reads agent.txt, asks one public question, and reports whether the door passes.',
-  '/readiness': 'Score how ready a store is for an AI shopping agent: an agent door in any protocol, llms.txt, a catalog, crawler access, product schema, and policies.',  '/directory': 'Sites whose front door passes the check. A pass adds the site, and a site that keeps failing drops off.',
+  '/readiness': 'Score how ready a store is for an AI shopping agent: an agent door in any protocol, llms.txt, a catalog, crawler access, product schema, and policies.',
+  '/directory': 'Sites whose front door passes the check. A pass adds the site, and a site that keeps failing drops off.',
   '/chat': 'Ask Cap about the protocol, publishing a door, or calling one. Cap answers from the pages on this site.'
 }
 
 const searchIndexJson = JSON.stringify(
-  [...flatNav, { route: '/demos', label: 'Demos', group: 'Get started', hint: 'A rental, a store, and a company site' }].map((item) => ({
+  [
+    ...flatNav,
+    { route: '/demos', label: 'Demos', group: 'Get started', hint: 'A rental, a store, and a company site' },
+    { route: '/about', label: 'About', group: 'About', hint: 'Why CAP exists and who looks after it' },
+    ...aboutPages.map((page) => ({ ...page, group: 'About' })),
+    { route: '/chat', label: 'Chat with Cap', group: 'About', hint: 'Ask about the protocol' }
+  ].map((item) => ({
     route: item.route,
     label: item.label,
     group: item.group,
@@ -699,8 +710,9 @@ const pager = (route) => {
 
 const withEyebrow = (html, route) => {
   const label = flatNav.find((item) => item.route === route)?.group
-  if (!label) return html
-  const eye = `<p class="eyebrow">${escape(label)}</p>\n`
+  const about = articleRoutes.includes(route)
+  if (!label && !about) return html
+  const eye = about ? '<p class="eyebrow"><a href="/about">About</a></p>\n' : `<p class="eyebrow">${escape(label)}</p>\n`
   const titled = html.indexOf('<div class="page-title">')
   if (titled !== -1) return `${html.slice(0, titled)}${eye}${html.slice(titled)}`
   const h1 = html.indexOf('<h1')
@@ -718,9 +730,13 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
-const landingRoutes = ['/', '/demos']
-const topNav = [['/docs', 'Docs'], ['/demos', 'Demos'], ['/chat', 'Chat']]
-const topNavCurrent = (href, route) => (href === '/docs' ? !['/', ...topNav.map(([path]) => path).filter((path) => path !== '/docs')].includes(route) : href === route)
+const landingRoutes = ['/', '/demos', '/about']
+const topNav = [['/docs', 'Docs'], ['/demos', 'Demos'], ['/about', 'About'], ['/chat', 'Chat']]
+const topNavCurrent = (href, route) => {
+  if (href === '/docs') return route.startsWith('/docs') || flatNav.some((item) => item.route === route)
+  if (href === '/about') return route === '/about' || articleRoutes.includes(route)
+  return href === route
+}
 
 const footer = `<footer>
 <p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
@@ -731,7 +747,8 @@ const footer = `<footer>
 </footer>`
 
 const layout = ({ title, body, route, toc = '', description: pageDescription, markdownPath = '' }) => {
-  const landing = landingRoutes.includes(route)
+  const article = articleRoutes.includes(route)
+  const landing = landingRoutes.includes(route) || article
   const pageTitle = route === '/' ? `CAP: ${tagline.replace(/\.$/, '')}` : `${escape(title)} · Concierge Agent Protocol`
   const description = escape(pageDescription || `Concierge Agent Protocol (CAP): ${siteDescription}`)
   const content = withEyebrow(placePageCopy(withPrompt(body, route), route, markdownPath), route)
@@ -765,7 +782,7 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 <script>${themeBoot}</script>
 <script defer src="https://insights.cosmicinsights.dev/script.js" data-project="6adfae1516f02035ccd183e8"></script>
 </head>
-<body${landing ? ' class="landing"' : ''}>
+<body${landing ? ` class="landing${article ? ' article' : ''}"` : ''}>
 <a class="skip" href="#content">Skip to content</a>
 <header class="topbar">
 <button type="button" class="menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>', 20)}${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
@@ -779,7 +796,7 @@ ${themeControl}
 </header>
 ${landing ? `<div class="landing-page">
 <main id="content">
-${content}
+${article ? `<article class="article-page">\n${content}\n</article>` : content}
 </main>
 ${footer}
 </div>
