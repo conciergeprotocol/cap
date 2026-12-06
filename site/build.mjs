@@ -368,7 +368,7 @@ main.innerHTML=nextMain.innerHTML;
 var frame=document.querySelector('.frame'),nextToc=doc.querySelector('.toc'),tocEl=document.querySelector('.toc');
 if(nextToc){if(tocEl)tocEl.replaceWith(nextToc);else if(frame)frame.appendChild(nextToc)}else if(tocEl)tocEl.remove();
 document.title=doc.title;
-document.querySelectorAll('.sidenav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+document.querySelectorAll('.sidenav a, .top-nav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 var chatLink=document.querySelector('.top-link');
 if(chatLink){if(path==='/chat')chatLink.setAttribute('aria-current','page');else chatLink.removeAttribute('aria-current')}
 if(!fromPop) history.pushState({cap:1},'',url.pathname+url.search+url.hash);
@@ -719,6 +719,8 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
+const topNav = [['/docs', 'Docs'], ['/spec', 'Spec'], ['/directory', 'Directory'], ['/governance', 'Governance']]
+
 const footer = `<footer>
 <p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
 <div class="footer-end">
@@ -767,7 +769,7 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 <header class="topbar">
 <button type="button" class="menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>', 20)}${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
 <a class="brand" href="/" aria-label="CAP home">${logoMark(26)}<span class="wordmark">CAP</span><span class="badge">1.0 Draft</span></a>
-${landing ? '<nav class="top-nav" aria-label="Site"><a href="/docs">Docs</a><a href="/spec">Spec</a><a href="/directory">Directory</a><a href="/governance">Governance</a></nav>' : ''}
+<nav class="top-nav" aria-label="Site">${topNav.map(([href, label]) => `<a href="${href}"${href === route ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 <button type="button" class="search-open">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search docs</span><kbd data-mod="K">Ctrl K</kbd></button>
 <div class="topbar-end">
 <a class="top-link" href="/chat"${route === '/chat' ? ' aria-current="page"' : ''}>Chat</a>
