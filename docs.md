@@ -1,6 +1,6 @@
 # Documentation
 
-CAP lets any AI agent do business with your company. You publish one text file, `agent.txt`. A visiting agent reads it, sends a message, and gets a reply from your agent. With login, a person's agent can ask about their own account and make the changes they approve. Your tools, keys, and data stay on your servers.
+CAP lets agents do business with your company. You publish one text file, `agent.txt`. A visiting agent reads it, sends a message, and gets a reply from your agent. With login, a person's agent can ask about their own account and make the changes they approve. Your tools, keys, and data stay on your servers.
 
 <div class="paths">
 <a href="/publish"><span>Websites</span><strong>Publish a door</strong><p>Give agents your answer, from your content, with a link to buy or book.</p></a>

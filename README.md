@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-**Let any AI agent do business with your company.**
+**Let agents do business with your company.**
 
 CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.
 

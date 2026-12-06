@@ -1,7 +1,7 @@
 <section class="hero">
 <p class="hero-pill"><span>Open standard</span>Concierge Agent Protocol 1.0 Draft</p>
 
-# Let any AI agent do business with your company.
+# Let agents do business with your company.
 
 <p class="lede">CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.</p>
 

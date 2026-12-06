@@ -1,6 +1,6 @@
 # The Concierge Agent Protocol
 
-**Let any AI agent do business with your company.** Share results, not credentials.
+**Let agents do business with your company.** Share results, not credentials.
 
 Draft, October 2026.
 
