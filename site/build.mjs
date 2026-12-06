@@ -368,9 +368,8 @@ main.innerHTML=nextMain.innerHTML;
 var frame=document.querySelector('.frame'),nextToc=doc.querySelector('.toc'),tocEl=document.querySelector('.toc');
 if(nextToc){if(tocEl)tocEl.replaceWith(nextToc);else if(frame)frame.appendChild(nextToc)}else if(tocEl)tocEl.remove();
 document.title=doc.title;
-document.querySelectorAll('.sidenav a, .top-nav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
-var chatLink=document.querySelector('.top-link');
-if(chatLink){if(path==='/chat')chatLink.setAttribute('aria-current','page');else chatLink.removeAttribute('aria-current')}
+document.querySelectorAll('.sidenav a').forEach(function(link){if(cleanPath(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+document.querySelectorAll('.top-nav a').forEach(function(link){var p=cleanPath(link.pathname),on=p==='/docs'?path!=='/'&&path!=='/chat':p===path;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 if(!fromPop) history.pushState({cap:1},'',url.pathname+url.search+url.hash);
 closeSearch();
 setMenu(false);
@@ -719,7 +718,8 @@ const placePageCopy = (body, route, markdownPath) => {
   return `${body.slice(0, at)}<div class="page-title">${body.slice(at, close)}${copy}</div>${body.slice(close)}`
 }
 
-const topNav = [['/docs', 'Docs'], ['/spec', 'Spec'], ['/directory', 'Directory'], ['/governance', 'Governance']]
+const topNav = [['/docs', 'Docs'], ['/chat', 'Chat']]
+const topNavCurrent = (href, route) => (href === '/docs' ? route !== '/' && route !== '/chat' : href === route)
 
 const footer = `<footer>
 <p>Concierge Agent Protocol 1.0 Draft. Spec text under <a href="${repo}/blob/main/LICENSE-SPEC">CC BY 4.0</a>, code under <a href="${repo}/blob/main/LICENSE">Apache 2.0</a>. Created by <a href="https://www.cosmicjs.com">Cosmic</a>, headed to a <a href="/governance#foundation">neutral foundation</a>.</p>
@@ -769,10 +769,9 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 <header class="topbar">
 <button type="button" class="menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>', 20)}${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
 <a class="brand" href="/" aria-label="CAP home">${logoMark(26)}<span class="wordmark">CAP</span><span class="badge">1.0 Draft</span></a>
-<nav class="top-nav" aria-label="Site">${topNav.map(([href, label]) => `<a href="${href}"${href === route ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+<nav class="top-nav" aria-label="Site">${topNav.map(([href, label]) => `<a href="${href}"${topNavCurrent(href, route) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 <button type="button" class="search-open">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search docs</span><kbd data-mod="K">Ctrl K</kbd></button>
 <div class="topbar-end">
-<a class="top-link" href="/chat"${route === '/chat' ? ' aria-current="page"' : ''}>Chat</a>
 <a class="github" href="${repo}" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
 ${themeControl}
 </div>
