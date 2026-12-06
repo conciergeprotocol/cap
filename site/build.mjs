@@ -290,9 +290,8 @@ if(searchClear)searchClear.addEventListener('click',function(){searchInput.value
 if(searchList)searchList.addEventListener('mousemove',function(e){var link=e.target.closest('a');if(!link||!searchList.contains(link))return;var links=searchList.querySelectorAll('a'),index=Array.prototype.indexOf.call(links,link);if(index<0||index===active)return;active=index;links.forEach(function(a,i){if(i===active)a.setAttribute('aria-selected','true');else a.removeAttribute('aria-selected')})});
 if(searchInput){searchInput.addEventListener('input',function(){active=0;syncClear();renderSearch()});searchInput.addEventListener('keydown',function(e){var links=searchList.querySelectorAll('a');if(e.key==='ArrowDown'){e.preventDefault();if(!links.length)return;active=Math.min(active+1,links.length-1);renderSearch()}else if(e.key==='ArrowUp'){e.preventDefault();if(!links.length)return;active=Math.max(active-1,0);renderSearch()}else if(e.key==='Enter'){var pick=links[active];if(pick){e.preventDefault();visit(pick.getAttribute('href'))}}else if(e.key==='Escape'){e.preventDefault();closeSearch();if(searchOpenBtn)searchOpenBtn.focus()}})}
 if(searchRoot)searchRoot.addEventListener('mousedown',function(e){if(e.target===searchRoot)closeSearch()});
-document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchRoot&&searchRoot.hidden)openSearch();else closeSearch()}else if(e.key==='Escape'&&document.body.classList.contains('nav-open')){setMenu(false);if(menu)menu.focus()}});
-var kbd=document.querySelector('.search-open kbd');
-if(kbd&&/Mac|iPhone|iPad/.test(navigator.userAgent))kbd.textContent='⌘K';
+document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){closeSearch()}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchRoot&&searchRoot.hidden)openSearch();else closeSearch()}else if(e.key==='Escape'&&document.body.classList.contains('nav-open')){setMenu(false);if(menu)menu.focus()}});
+if(/Mac|iPhone|iPad/.test(navigator.userAgent))document.querySelectorAll('kbd[data-mod]').forEach(function(k){k.textContent='⌘'+k.dataset.mod});
 var headerEl=document.querySelector('header');
 function pinHeader(){if(headerEl)document.documentElement.style.setProperty('--header-h',headerEl.offsetHeight+'px')}
 pinHeader();
@@ -769,7 +768,7 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" href="${markdownPat
 <button type="button" class="menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>', 20)}${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
 <a class="brand" href="/" aria-label="CAP home">${logoMark(26)}<span class="wordmark">CAP</span><span class="badge">1.0 Draft</span></a>
 ${landing ? '<nav class="top-nav" aria-label="Site"><a href="/docs">Docs</a><a href="/spec">Spec</a><a href="/directory">Directory</a><a href="/governance">Governance</a></nav>' : ''}
-<button type="button" class="search-open">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search docs</span><kbd>Ctrl K</kbd></button>
+<button type="button" class="search-open">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search docs</span><kbd data-mod="K">Ctrl K</kbd></button>
 <div class="topbar-end">
 <a class="top-link" href="/chat"${route === '/chat' ? ' aria-current="page"' : ''}>Chat</a>
 <a class="github" href="${repo}" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
@@ -806,7 +805,7 @@ ${toc}
 <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search docs">
 <div class="search-field">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 18)}<input type="search" placeholder="Search docs" aria-label="Search docs" autocomplete="off" spellcheck="false"><button type="button" class="search-clear" hidden aria-label="Clear search">${icon('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</button><button type="button" class="search-close" aria-label="Close search">${icon('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>
 <div class="search-list"></div>
-<a class="search-ask" href="/chat">${icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 18)}<span><strong>Ask Cap</strong><small>Ask about the protocol</small></span></a>
+<a class="search-ask" href="/chat">${icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 18)}<span><strong>Ask Cap</strong><small>Ask about the protocol</small></span>${route === '/chat' ? '' : '<kbd data-mod="J" title="Open the Cap chat bubble">Ctrl J</kbd>'}</a>
 <p class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></p>
 </div>
 </div>
