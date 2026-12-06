@@ -12,7 +12,7 @@ import { createCssVariablesTheme, createHighlighter } from 'shiki'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'site', 'dist')
 const repo = 'https://github.com/conciergeprotocol/cap'
-const tagline = 'Let any AI agent do business with your company.'
+const tagline = 'Let agents do business with your company.'
 const siteDescription = 'CAP is an open standard. Publish one file, and your own concierge agent answers questions, signs people in, and takes action, on your terms.'
 
 const pages = [
