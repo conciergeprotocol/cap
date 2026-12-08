@@ -1,6 +1,6 @@
 # Trademarks
 
-"Concierge Agent Protocol", "CAP", and the CAP logo are trademarks of Tony Spiro. The specification and code are openly licensed. The name and logo are not. These marks move to a neutral foundation on the terms in [Governance](GOVERNANCE.md#foundation).
+"Concierge Agent Protocol", "CAP", and the CAP logo are trademarks of Tony Spiro. The specification and code are openly licensed. The name and logo are not. These marks are intended to move to a neutral foundation once version 1.0 is final, on the terms in [Governance](GOVERNANCE.md#foundation).
 
 ## You may, without asking
 

@@ -37,11 +37,11 @@ Tony Spiro is the steward of CAP. He holds the copyright in the original specifi
 
 ## Foundation
 
-That holding is temporary. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 becomes final, whichever comes first, the specification, the reference code, and the CAP trademarks will be transferred to a neutral foundation.
+That holding is temporary. Cosmic intends to transfer the specification, the reference code, and the CAP trademarks to a neutral foundation once version 1.0 is final and a suitable foundation accepts the project.
 
 The intended home is the [Agentic AI Foundation](https://aaif.io/projects) at the Linux Foundation, which already stewards the Model Context Protocol and AGENTS.md. If that home is not available, another neutral foundation will be named on this page before the transfer.
 
-The transfer covers the name and the stewardship. The licenses stay as they are: the specification under CC BY 4.0, and the code under Apache 2.0.
+Until then, the steward keeps the spec moving quickly while it is pre-1.0. The licenses do not change at any point: the specification stays under CC BY 4.0 and the code under Apache 2.0.
 
 ## Licenses
 

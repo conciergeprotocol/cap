@@ -2,6 +2,12 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 8, 2026, foundation timing
+
+Nothing in the protocol changes. A door that already follows it still passes.
+
+- The foundation commitment no longer transfers stewardship when three organizations serve CAP in production. Cosmic intends to transfer the specification, the reference code, and the trademarks once version 1.0 is final and a suitable foundation accepts the project.
+
 ## 1.0 Draft, November 18, 2026, the check rejects a second API
 
 Nothing in the protocol changes. A door that already follows it still passes.
