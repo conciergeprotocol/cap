@@ -612,10 +612,10 @@ const navGroups = [
   {
     label: 'Guides',
     items: [
-      { route: '/docs/login', label: 'Add login', hint: 'Account questions and approval' },
       { route: '/docs/usage', label: 'Usage', hint: 'Requests and responses' },
       { route: '/docs/concepts', label: 'Concepts', hint: 'Messages and access' },
       { route: '/docs/concepts/messages', label: 'Messages', hint: 'One question and its reply' },
+      { route: '/docs/login', label: 'Add login', hint: 'Account questions and approval' },
       { route: '/docs/concepts/access', label: 'Access', hint: 'Public questions and account questions' }
     ]
   },
