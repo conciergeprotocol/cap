@@ -85,5 +85,5 @@ Spec: https://conciergeprotocol.org/cap.txt
 <a href="/docs/callers"><span>AI agents</span><strong>Call a door</strong><p>Ask a company's agent directly, with the client library or the MCP server.</p></a>
 </div>
 
-<p class="foundation">CAP is headed to a neutral foundation. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 is final, the specification, the reference code, and the trademarks move to the foundation. <a href="/governance#foundation">Read the commitment</a>.</p>
+<p class="foundation">CAP is headed to a neutral foundation. Once version 1.0 is final and a suitable foundation accepts the project, the specification, the reference code, and the trademarks move there. <a href="/governance#foundation">Read the commitment</a>.</p>
 </section>

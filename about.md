@@ -24,7 +24,7 @@
 
 ## The project.
 
-<p class="section-lede">Tony Spiro is the steward today. When three organizations independent of Cosmic serve CAP in production, or when version 1.0 becomes final, the specification, the code, and the trademarks move to a neutral foundation.</p>
+<p class="section-lede">Tony Spiro is the steward today. Cosmic intends to move the specification, the code, and the trademarks to a neutral foundation once version 1.0 is final and a suitable foundation accepts the project.</p>
 
 <div class="paths">
 <a href="/governance"><span>Stewardship</span><strong>Governance</strong><p>How changes are made, who maintains CAP, and the plan for the foundation.</p></a>
