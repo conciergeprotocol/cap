@@ -130,7 +130,9 @@ export async function scoreSite(input, deps = {}) {
     const schema = await checkJsonld(ctx, catalog, home)
     // A Product node with no price is a review widget, not a catalog. It does not confirm a store.
     const bareProduct = Boolean(schema.product && !schema.priced)
-    if (!sells.maybe || schema.priced || (!schema.software && !bareProduct)) {
+    const homeSoftware = SOFTWARE_TYPE.test(home.text || '')
+    // Plan prices and feature pages are not a catalog. A priced product page still is.
+    if (!sells.maybe || schema.priced || (!schema.software && !homeSoftware && !bareProduct)) {
       kind = schema.lodging ? 'rental' : sells.kind
       jsonld = schema.check
     }
@@ -992,8 +994,7 @@ function chooseHelp(links, hostname) {
 }
 
 // A product URL pattern alone is weak: SaaS sites use /products/ for feature pages.
-// It counts unless the sampled page declares software or a service and no Product.
-const SITEMAP_CATALOG = 10
+// It counts unless the home page or a sampled page declares software or a service and no priced Product.
 const SOFTWARE_TYPE = /"@type"\s*:\s*\[?\s*"(?:https?:\/\/schema\.org\/)?(?:SoftwareApplication|WebApplication|MobileApplication|Service)"/
 const LODGING = /(^|\/)(VacationRental|Accommodation|LodgingBusiness|Hotel|Motel|Resort|BedAndBreakfast|Hostel|Campground|House|Apartment|Suite|HotelRoom|Room)$/
 const LODGING_IN_PAGE = /"@type"\s*:\s*\[?\s*"(?:https?:\/\/schema\.org\/)?(?:VacationRental|Accommodation|LodgingBusiness|Hotel|Motel|Resort|BedAndBreakfast|Hostel|Campground)"/
@@ -1005,11 +1006,10 @@ function sellsWhat(home, catalog) {
   const html = home.text || ''
   const kind = LODGING_IN_PAGE.test(html) || LISTING_LINK.test(html) ? 'rental' : 'shop'
   if (catalog.feed?.count) return { kind }
-  if (catalog.sitemap?.products >= SITEMAP_CATALOG) return { kind }
   if (/cdn\.shopify\.com|Shopify\.theme|myshopify\.com/.test(html)) return { kind: 'shop' }
-  // A price or availability means the page is selling something. A Product node with neither is often a review widget on a SaaS site.
+  // A price on a Product or listing is a catalog. Plan prices on software are not, and a Product node with neither is often a review widget.
   const marked = productSchema(html)
-  if (marked.price || marked.availability) return { kind: 'shop' }
+  if (marked.product && (marked.price || marked.availability)) return { kind }
   if (LODGING_IN_PAGE.test(html)) return { kind: 'rental' }
   if (/add to cart|add to bag/i.test(html)) return { kind: 'shop' }
   if (catalog.sitemap?.products > 0) return { kind, maybe: true }
@@ -1067,13 +1067,14 @@ function noteProduct(node, found, seen) {
   if (sold) {
     found.product = true
     found.type ||= sold.replace(/^.*\//, '')
-  }
-  for (const offer of offersOf(node)) {
-    if (offer.price != null && offer.price !== '') found.price = true
-    const spec = offer.priceSpecification
-    const specs = Array.isArray(spec) ? spec : spec ? [spec] : []
-    if (specs.some((item) => item?.price != null && item.price !== '')) found.price = true
-    if (offer.availability) found.availability = true
+    // A SoftwareApplication or Service offer is a plan, not a product price.
+    for (const offer of offersOf(node)) {
+      if (offer.price != null && offer.price !== '') found.price = true
+      const spec = offer.priceSpecification
+      const specs = Array.isArray(spec) ? spec : spec ? [spec] : []
+      if (specs.some((item) => item?.price != null && item.price !== '')) found.price = true
+      if (offer.availability) found.availability = true
+    }
   }
   for (const value of Object.values(node)) noteProduct(value, found, seen)
 }

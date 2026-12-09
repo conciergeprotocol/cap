@@ -74,6 +74,11 @@ test('a VacationRental with an offer counts as listing schema', () => {
   assert.deepEqual(productSchema(html), { product: true, type: 'VacationRental', price: true, availability: true })
 })
 
+test('plan prices on a software application are not a product catalog', () => {
+  const html = `<script type="application/ld+json">{"@type":"SoftwareApplication","name":"Example","offers":[{"@type":"Offer","price":"0"},{"@type":"Offer","price":"99","availability":"https://schema.org/InStock"}]}</script>`
+  assert.deepEqual(productSchema(html), { product: false, type: '', price: false, availability: false })
+})
+
 test('weights add to 100', () => {
   assert.equal(Object.values(WEIGHTS).reduce((sum, points) => sum + points, 0), 100)
 })
@@ -249,6 +254,50 @@ test('a SaaS site with /products/ feature pages is not a store', async () => {
   assert.equal(byId(result, 'catalog').points, 12)
   assert.equal(byId(result, 'jsonld').title, 'Structured data')
   assert.equal(byId(result, 'policies').title, 'Contact and legal pages')
+})
+
+test('a software site with plan prices is scored as a website', async () => {
+  const home = '<html><head><script id="__NEXT_DATA__" type="application/json">{}</script><script type="application/ld+json">{"@type":"Organization","name":"Example"}</script><script type="application/ld+json">{"@type":"SoftwareApplication","name":"Example","offers":[{"@type":"Offer","price":"0"},{"@type":"Offer","price":"99"}]}</script></head><body><a href="/contact">Contact</a><a href="/privacy">Privacy</a></body></html>'
+  const result = await score({
+    '/': { body: home, headers: { 'content-type': 'text/html' } },
+    '/products.json': { status: 200, body: '<html>app</html>', headers: { 'content-type': 'text/html' } },
+    '/sitemap.xml': { body: '<urlset><url><loc>https://example.com/</loc></url><url><loc>https://example.com/pricing</loc></url></urlset>', headers: { 'content-type': 'application/xml' } },
+    '/contact': { body: policy('Contact'), headers: { 'content-type': 'text/html' } },
+    '/privacy': { body: policy('Privacy'), headers: { 'content-type': 'text/html' } },
+    '/robots.txt': { body: 'User-agent: *\nAllow: /\n' },
+  })
+  assert.equal(result.kind, 'site')
+  assert.equal(byId(result, 'catalog').title, 'Machine-readable index')
+  assert.equal(byId(result, 'jsonld').title, 'Structured data')
+  assert.equal(byId(result, 'jsonld').points, 10)
+  assert.equal(byId(result, 'policies').title, 'Contact and legal pages')
+  assert.equal(byId(result, 'policies').points, 10)
+})
+
+test('many feature-page URLs do not make a software site a store', async () => {
+  const page = '<html><head><script type="application/ld+json">{"@type":"SoftwareApplication","name":"Docs"}</script></head><body><p>Docs</p></body></html>'
+  const locs = Array.from({ length: 12 }, (_, i) => `<url><loc>https://example.com/products/feature-${i}</loc></url>`).join('')
+  const result = await score({
+    '/': { body: '<html><body><a href="/products/feature-0">Feature</a></body></html>', headers: { 'content-type': 'text/html' } },
+    '/sitemap.xml': { body: `<urlset>${locs}</urlset>`, headers: { 'content-type': 'application/xml' } },
+    '/products/feature-0': { body: page, headers: { 'content-type': 'text/html' } },
+    '/robots.txt': { body: 'User-agent: *\nAllow: /\n' },
+  })
+  assert.equal(result.kind, 'site')
+  assert.equal(byId(result, 'catalog').title, 'Machine-readable index')
+})
+
+test('a sitemap of real product pages is still a store', async () => {
+  const locs = Array.from({ length: 12 }, (_, i) => `<url><loc>https://example.com/products/hat-${i}</loc></url>`).join('')
+  const result = await score({
+    '/': { body: '<html><body><a href="/products/hat-0">Hat</a></body></html>', headers: { 'content-type': 'text/html' } },
+    '/sitemap.xml': { body: `<urlset>${locs}</urlset>`, headers: { 'content-type': 'application/xml' } },
+    '/products/hat-0': { body: productPage, headers: { 'content-type': 'text/html' } },
+    '/robots.txt': { body: 'User-agent: *\nAllow: /\n' },
+  })
+  assert.equal(result.kind, 'shop')
+  assert.equal(byId(result, 'catalog').title, 'Structured catalog')
+  assert.equal(byId(result, 'jsonld').points, 10)
 })
 
 test('a review-widget Product on feature pages is not a store', async () => {
