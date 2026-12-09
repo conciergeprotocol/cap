@@ -285,7 +285,7 @@ function catalogTool(tools) {
     .filter((tool) => typeof tool?.name === 'string' && !isWriteTool(tool.name))
     .map((tool) => {
       const name = tool.name.toLowerCase()
-      const rank = name === 'search_catalog' || name === 'search_shop_catalog' ? 0 : /search|find|lookup/.test(name) ? 1 : 9
+      const rank = name === 'search_catalog' || name === 'search_shop_catalog' ? 0 : name === 'lookup_catalog' || name === 'get_product' ? 1 : /search|find|lookup/.test(name) ? 2 : 9
       return { tool, rank }
     })
     .filter((item) => item.rank < 9 && toolArguments(item.tool, CATALOG_QUERY))
@@ -296,7 +296,29 @@ function catalogTool(tools) {
 function catalogResults(text) {
   const value = String(text || '').trim()
   if (value.length < 12) return false
+  const products = productList(value)
+  if (products) return products.some((item) => item && (item.title || item.name || item.id))
   return !/^(\[\]|\{\}|null|none|no results?|not found|0 results?)$/i.test(value)
+}
+
+function productList(value) {
+  let parsed
+  try {
+    parsed = JSON.parse(value)
+  } catch {
+    return null
+  }
+  const lists = [parsed?.products, parsed?.catalog?.products, parsed?.result?.products]
+  const found = lists.find((list) => Array.isArray(list))
+  return found || (parsed && typeof parsed === 'object' && ('products' in parsed || parsed.catalog) ? [] : null)
+}
+
+const CATALOG_TOOL_NAME = /^(search_catalog|search_shop_catalog|lookup_catalog|get_product)$/i
+
+function listedCatalogTools(tools) {
+  return tools
+    .map((tool) => tool?.name)
+    .filter((name) => typeof name === 'string' && CATALOG_TOOL_NAME.test(name) && !isWriteTool(name))
 }
 
 async function postMcp(ctx, url, addresses, body) {
@@ -335,6 +357,14 @@ async function mcpTools(ctx, endpoint) {
   const summary = { ok: false, listed: true, count: tools.length, names: names.join(', ') }
   const tool = catalogTool(tools)
   if (!tool) {
+    const catalogNames = listedCatalogTools(tools)
+    if (catalogNames.length) {
+      const label = catalogNames.join(' and ')
+      return {
+        ...summary,
+        detail: `${label} ${catalogNames.length === 1 ? 'is a read-only catalog tool' : 'are read-only catalog tools'}. This check calls a search that takes a query, and none of them do.`,
+      }
+    }
     return { ...summary, detail: 'None of those tools is a read-only catalog search.' }
   }
   const called = await postMcp(ctx, url, found.addresses, mcpCallBody(tool.name, toolArguments(tool, CATALOG_QUERY)))
