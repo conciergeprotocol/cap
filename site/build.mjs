@@ -409,7 +409,7 @@ const promptBlock = `<section class="prompt">
 </section>
 `
 
-const filmPoster = 'https://media.conciergeprotocol.org/cap-thumbnail.png?v=20261027b'
+const filmPoster = '/cap-explainer.jpg'
 
 const filmTag = (src, poster) =>
   `<figure class="film"><video controls playsinline preload="metadata" poster="${poster}"><source src="${src}" type="video/mp4"></video></figure>\n`
@@ -417,7 +417,7 @@ const filmTag = (src, poster) =>
 const films = {
   '/docs': {
     marker: 'cap-explainer.jpg',
-    html: filmTag('https://media.conciergeprotocol.org/cap-explainer.mp4?v=20261027b', filmPoster)
+    html: filmTag('/cap-explainer.mp4', filmPoster)
   },
   '/docs/callers': {
     marker: 'cap-fanout.png',

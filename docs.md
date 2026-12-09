@@ -14,4 +14,4 @@ CAP lets agents do business with your company. You publish one text file, `agent
 <a href="/docs/benchmark"><span>Proof</span><strong>Benchmark</strong><p>The same shopping question, through CAP, fetching, and browsing.</p></a>
 </div>
 
-[![Play the CAP explainer](site/public/cap-explainer.jpg)](https://media.conciergeprotocol.org/cap-explainer.mp4?v=20261027a)
+[![Play the CAP explainer](site/public/cap-explainer.jpg)](/cap-explainer.mp4)
