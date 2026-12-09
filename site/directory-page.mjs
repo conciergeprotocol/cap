@@ -21,7 +21,7 @@ export const siteIconScript = `function siteIcon(domain, src) {
 
 export function directoryPageBody() {
   return `<h1>Companies with a CAP front door</h1>
-<p>Every site here passed the <a href="/check">check</a>: it publishes <code>agent.txt</code>, answers a public question, and keeps each reply private to the agent that asked. A pass adds the site. Viewing this page or an entry rechecks it, at most once a day, and the question goes out once every ${ASK_EVERY_DAYS} days at most. A site that fails ${DELIST_AFTER} checks in a row drops off.</p>
+<p>Every site here passed the <a href="/check">check</a>: it publishes <code>agent.txt</code>, answers a public question, and keeps each reply private to the agent that asked. A pass adds the site. Viewing this page or an entry rechecks it, at most once a day, and the question goes out once every ${ASK_EVERY_DAYS} days at most. A site that fails ${DELIST_AFTER} checks in a row drops off. The <a href="/check">check</a> shows the full report. <a href="/readiness">Agent readiness</a> scores any website, not only a CAP door.</p>
 <form class="check-form door-add">
 <label for="domain">Add a website</label>
 <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" required>
