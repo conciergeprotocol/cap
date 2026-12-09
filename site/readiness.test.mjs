@@ -331,6 +331,71 @@ test('a UCP catalog search that returns products is a whole door', async () => {
   assert.equal(result.score, 61 + 35)
 })
 
+const shopifySearch = {
+  name: 'search_catalog',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      meta: { type: 'object', properties: { 'ucp-agent': { type: 'object', properties: { profile: { type: 'string' } }, required: ['profile'] } }, required: ['ucp-agent'] },
+      catalog: { type: 'object', properties: { query: { type: 'string' } } },
+    },
+    required: ['meta', 'catalog'],
+  },
+}
+
+test('a Shopify UCP search is called with the sample agent profile and scores a whole door', async () => {
+  let called
+  const result = await score(filesOf({
+    '/.well-known/poppy.json': { body: poppyUcp, headers: json },
+    '/.well-known/ucp': { body: ucpProfile, headers: json },
+    'POST shop.example.net/api/ucp/mcp': {
+      body: (rpc) => {
+        if (rpc.method === 'tools/call') {
+          called = rpc
+          return searchReply
+        }
+        return JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: { tools: [{ name: 'create_checkout' }, { name: 'get_cart' }, shopifySearch, { name: 'lookup_catalog' }, { name: 'get_product' }] },
+        })
+      },
+    },
+  }))
+  assert.equal(called.params.name, 'search_catalog')
+  assert.equal(called.params.arguments.meta['ucp-agent'].profile, 'https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json')
+  assert.equal(called.params.arguments.catalog.query, 'hat')
+  assert.equal(byId(result, 'door').points, 35)
+  assert.match(byId(result, 'door').detail, /search_catalog returned catalog results/)
+})
+
+test('lookup and get_product count as catalog tools when no search can be called', async () => {
+  const calls = []
+  const result = await score(filesOf({
+    '/.well-known/poppy.json': { body: poppyUcp, headers: json },
+    '/.well-known/ucp': { body: ucpProfile, headers: json },
+    'POST shop.example.net/api/ucp/mcp': {
+      body: (rpc) => {
+        calls.push(rpc.method)
+        return JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: {
+            tools: [
+              { name: 'create_checkout' },
+              { name: 'lookup_catalog', inputSchema: { type: 'object', properties: { catalog: { type: 'object', properties: { ids: { type: 'array' } }, required: ['ids'] } }, required: ['catalog'] } },
+              { name: 'get_product', inputSchema: { type: 'object', properties: { catalog: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } }, required: ['catalog'] } },
+            ],
+          },
+        })
+      },
+    },
+  }))
+  assert.deepEqual(calls, ['tools/list'])
+  assert.equal(byId(result, 'door').points, 25)
+  assert.match(byId(result, 'door').detail, /lookup_catalog and get_product are read-only catalog tools/)
+})
+
 test('a UCP server of only write tools is not asked to run one', async () => {
   const calls = []
   const result = await score(filesOf({

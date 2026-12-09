@@ -113,6 +113,39 @@ export function pickTool(tools) {
   return ranked[0]?.tool || null
 }
 
+// Shopify's published sample. A store UCP server rejects a catalog call that
+// does not name an agent profile, and this one is enough to search.
+export const SHOPIFY_UCP_AGENT_PROFILE = 'https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json'
+
+function fillRequired(schema, args, message) {
+  const props = schema?.properties && typeof schema.properties === 'object' ? schema.properties : {}
+  const required = Array.isArray(schema?.required) ? schema.required : []
+  for (const req of required) {
+    if (args[req] !== undefined) continue
+    const prop = props[req] || {}
+    if (req === 'meta' || prop.properties?.['ucp-agent']) {
+      args.meta = { 'ucp-agent': { profile: SHOPIFY_UCP_AGENT_PROFILE } }
+      continue
+    }
+    if (req === 'catalog') {
+      const fields = prop.properties || {}
+      const needs = Array.isArray(prop.required) ? prop.required : []
+      const query = fields.query
+      if (query && (!query.type || query.type === 'string') && !needs.includes('id') && !needs.includes('ids')) {
+        args.catalog = { query: message }
+        continue
+      }
+      return false
+    }
+    if (prop.default !== undefined) {
+      args[req] = prop.default
+      continue
+    }
+    return false
+  }
+  return true
+}
+
 export function toolArguments(tool, message) {
   const schema = tool?.inputSchema || tool?.input_schema || {}
   const props = schema.properties && typeof schema.properties === 'object' ? schema.properties : {}
@@ -124,18 +157,9 @@ export function toolArguments(tool, message) {
   let key = ARG_NAMES.find((name) => names.includes(name) && stringish(name))
   if (!key) key = names.find((name) => stringish(name))
   if (!key && !names.length) key = 'query'
-  if (!key) return null
-  const args = { [key]: message }
-  const required = Array.isArray(schema.required) ? schema.required : []
-  for (const req of required) {
-    if (req === key) continue
-    if (props[req]?.default !== undefined) {
-      args[req] = props[req].default
-      continue
-    }
-    return null
-  }
-  return args
+  const args = key ? { [key]: message } : {}
+  if (!fillRequired(schema, args, message)) return null
+  return Object.keys(args).length ? args : null
 }
 
 export function mcpListBody() {
