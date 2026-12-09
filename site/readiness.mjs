@@ -96,11 +96,14 @@ export async function scoreSite(input, deps = {}) {
     return result
   }
 
-  let door = scoreDoor(await runDoor(ctx.hostname, { request, resolve, ask: deps.ask !== false }), ctx.hostname)
-  if (door.status !== 'pass' && door.status !== 'blocked') {
-    const other = await checkOtherDoors(ctx)
-    if (other && other.points > door.points) door = other
-  }
+  // CAP's own probe can use 25 seconds. Run the UCP or A2A check beside it so a
+  // catalog search is not the request that runs out of time.
+  const [capRaw, other] = await Promise.all([
+    runDoor(ctx.hostname, { request, resolve, ask: deps.ask !== false }),
+    checkOtherDoors({ ...ctx, nextAt: 0 }),
+  ])
+  let door = scoreDoor(capRaw, ctx.hostname)
+  if (door.status !== 'pass' && door.status !== 'blocked' && other && other.points > door.points) door = other
   // Without the home page nothing else can be judged, including what kind of site this is. Bot protection often stalls instead of answering 403.
   if (home.blocked || !home.ok) {
     const wall = home.blocked ? home : { ...home, dropped: true }
