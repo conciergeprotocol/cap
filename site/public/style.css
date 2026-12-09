@@ -209,6 +209,10 @@ body.nav-open .menu svg:last-child {
   scrollbar-width: thin;
 }
 
+.sidenav-main {
+  display: none;
+}
+
 .sidenav-group p {
   margin: 18px 10px 6px;
   color: var(--fg);
@@ -217,7 +221,8 @@ body.nav-open .menu svg:last-child {
   line-height: 1.3;
 }
 
-.sidenav-group:first-child p {
+.sidenav-group:first-child p,
+.sidenav-main + .sidenav-group p {
   margin-top: 4px;
 }
 
@@ -2667,6 +2672,14 @@ footer a {
 
   .top-nav {
     display: none;
+  }
+
+  .sidenav-main {
+    display: block;
+  }
+
+  .sidenav-main + .sidenav-group p {
+    margin-top: 18px;
   }
 }
 

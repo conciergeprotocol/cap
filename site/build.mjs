@@ -603,10 +603,7 @@ const navGroups = [
     items: [
       { route: '/docs', label: 'Overview', hint: 'What CAP is, and where to start' },
       { route: '/docs/publish', label: 'Publish a door', hint: 'Make a website agent-ready' },
-      { route: '/docs/callers', label: 'Call a door', hint: 'Client library and MCP server' },
-      { route: '/check', label: 'Check a site', hint: 'See whether a domain passes' },
-      { route: '/readiness', label: 'Agent readiness', hint: 'Score how ready a store is for AI shopping agents' },
-      { route: '/directory', label: 'Directory', hint: 'Sites with a passing front door' }
+      { route: '/docs/callers', label: 'Call a door', hint: 'Client library and MCP server' }
     ]
   },
   {
@@ -674,6 +671,9 @@ const searchBlurbs = {
 const searchIndexJson = JSON.stringify(
   [
     ...flatNav,
+    { route: '/directory', label: 'Directory', group: 'Directory', hint: 'Sites with a passing front door' },
+    { route: '/check', label: 'Check a site', group: 'Directory', hint: 'See whether a domain passes' },
+    { route: '/readiness', label: 'Agent readiness', group: 'Directory', hint: 'Score how ready a store is for AI shopping agents' },
     { route: '/demos', label: 'Demos', group: 'Get started', hint: 'A rental, a store, and a company site' },
     { route: '/about', label: 'About', group: 'About', hint: 'Why CAP exists and who looks after it' },
     ...aboutPages.map((page) => ({ ...page, group: 'About' })),
@@ -687,8 +687,10 @@ const searchIndexJson = JSON.stringify(
   }))
 ).replace(/</g, '\\u003c')
 
-const sidebarNav = (route) =>
-  navGroups
+const directorySection = (route) => route === '/directory' || route === '/check' || route === '/readiness'
+
+const sidebarNav = (route) => {
+  const docs = navGroups
     .map((group) => {
       const links = group.items
         .map((item) => `<a href="${item.route}"${item.route === route ? ' aria-current="page"' : ''}>${escape(item.label)}</a>`)
@@ -696,6 +698,10 @@ const sidebarNav = (route) =>
       return `<div class="sidenav-group"><p>${escape(group.label)}</p>${links}</div>`
     })
     .join('')
+  // The header hides below 900px, and this drawer is the only nav. Directory stays out of the desktop sidebar.
+  const mobile = `<div class="sidenav-group sidenav-main"><a href="/directory"${directorySection(route) ? ' aria-current="page"' : ''}>Directory</a></div>`
+  return mobile + docs
+}
 
 const pager = (route) => {
   const index = flatNav.findIndex((item) => item.route === route)
@@ -731,10 +737,11 @@ const placePageCopy = (body, route, markdownPath) => {
 }
 
 const landingRoutes = ['/', '/demos', '/about']
-const topNav = [['/docs', 'Docs'], ['/demos', 'Demos'], ['/about', 'About'], ['/chat', 'Chat']]
+const topNav = [['/docs', 'Docs'], ['/directory', 'Directory'], ['/demos', 'Demos'], ['/about', 'About'], ['/chat', 'Chat']]
 const topNavCurrent = (href, route) => {
   if (href === '/docs') return route.startsWith('/docs') || flatNav.some((item) => item.route === route)
   if (href === '/about') return route === '/about' || articleRoutes.includes(route)
+  if (href === '/directory') return directorySection(route)
   return href === route
 }
 
