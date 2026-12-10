@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto'
 import { isIP } from 'node:net'
 import { readBody, send } from './http.mjs'
 
@@ -13,6 +13,9 @@ const MAX_CLIENT_DOC = 16_000
 const CAP_FROM_RE = /^agent:([A-Za-z0-9_.-]{1,64})$/
 const PKCE_RE = /^[A-Za-z0-9._~-]{43,128}$/
 const LOOPBACK = new Set(['127.0.0.1', '[::1]'])
+const JWT_BEARER = 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer'
+const ASSERTION_TTL_MS = 5 * 60_000
+const CLOCK_SKEW_MS = 60_000
 
 const random = (bytes = 32) => randomBytes(bytes).toString('base64url')
 const s256 = (verifier) => createHash('sha256').update(verifier).digest('base64url')
@@ -103,7 +106,103 @@ export async function fetchClient(clientId, { allowHttpClients = false, fetchImp
   const capFrom = String(doc.cap_from || '').match(CAP_FROM_RE)
   if (!capFrom) return { error: 'The client document needs cap_from, such as agent:example.' }
   const name = typeof doc.client_name === 'string' && doc.client_name.trim() ? doc.client_name.trim().slice(0, 80) : url.host
-  return { client: { clientId, name, host: url.host, redirectUris, capFrom: capFrom[1] } }
+  return { client: { clientId, name, host: url.host, redirectUris, capFrom: capFrom[1] }, doc }
+}
+
+function publicJwk(key) {
+  if (!key || typeof key !== 'object' || key.d) return null
+  if (key.kty !== 'RSA' && key.kty !== 'EC' && key.kty !== 'OKP') return null
+  if (key.use && key.use !== 'sig') return null
+  if (Array.isArray(key.key_ops) && !key.key_ops.includes('verify')) return null
+  return key
+}
+
+function keysInSet(value) {
+  const list = Array.isArray(value?.keys) ? value.keys : []
+  return list.map(publicJwk).filter(Boolean)
+}
+
+/** Keys from the client document's `jwks`, or from `jwks_uri` when `jwks` is absent. */
+export async function fetchClientKeys(doc, { allowHttpClients = false, fetchImpl = fetch } = {}) {
+  const inline = keysInSet(doc?.jwks)
+  if (inline.length || typeof doc?.jwks_uri !== 'string' || !doc.jwks_uri) return inline
+  let url
+  try {
+    url = new URL(doc.jwks_uri)
+  } catch {
+    return []
+  }
+  const local = url.hostname === 'localhost' || isIP(url.hostname.replace(/^\[|\]$/g, '')) !== 0
+  if (!allowHttpClients && (url.protocol !== 'https:' || local)) return []
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return []
+  try {
+    const res = await fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(5000), headers: { accept: 'application/json' } })
+    if (!res.ok) return []
+    const text = await res.text()
+    if (text.length > MAX_CLIENT_DOC) return []
+    return keysInSet(JSON.parse(text))
+  } catch {
+    return []
+  }
+}
+
+function b64urlJson(part) {
+  return JSON.parse(Buffer.from(part, 'base64url').toString('utf8'))
+}
+
+/**
+ * RFC 7523 `private_key_jwt`. `aud` is the endpoint being called. The signature
+ * must match a public key from the client's metadata. `alg` `none` is rejected.
+ */
+export function verifyClientAssertion(jwt, { clientId, audience, keys, now = Date.now() }) {
+  const parts = String(jwt || '').split('.')
+  if (parts.length !== 3 || parts.some((part) => !part)) return { error: 'The client assertion is not a JWT.' }
+  let header
+  let payload
+  try {
+    header = b64urlJson(parts[0])
+    payload = b64urlJson(parts[1])
+  } catch {
+    return { error: 'The client assertion is not a JWT.' }
+  }
+  const alg = header?.alg
+  if (alg !== 'RS256' && alg !== 'ES256') return { error: 'The client assertion must use RS256 or ES256.' }
+  if (payload?.iss !== clientId || payload?.sub !== clientId) {
+    return { error: 'The client assertion iss and sub must be the client_id.' }
+  }
+  const aud = payload?.aud
+  const audiences = Array.isArray(aud) ? aud : [aud]
+  if (!audiences.includes(audience)) return { error: 'The client assertion aud must be this endpoint.' }
+  const exp = Number(payload?.exp)
+  const iat = payload?.iat == null ? null : Number(payload.iat)
+  if (!Number.isFinite(exp)) return { error: 'The client assertion needs exp.' }
+  if (exp * 1000 < now - CLOCK_SKEW_MS) return { error: 'The client assertion has expired.' }
+  if (exp * 1000 > now + ASSERTION_TTL_MS + CLOCK_SKEW_MS) return { error: 'The client assertion lives too long.' }
+  if (iat != null && (!Number.isFinite(iat) || iat * 1000 > now + CLOCK_SKEW_MS)) {
+    return { error: 'The client assertion iat is in the future.' }
+  }
+  if (payload?.nbf != null && Number(payload.nbf) * 1000 > now + CLOCK_SKEW_MS) {
+    return { error: 'The client assertion is not valid yet.' }
+  }
+  const jti = typeof payload?.jti === 'string' ? payload.jti : ''
+  if (!jti || jti.length > 128) return { error: 'The client assertion needs jti.' }
+
+  const signature = Buffer.from(parts[2], 'base64url')
+  const data = Buffer.from(`${parts[0]}.${parts[1]}`)
+  const candidates = keys.filter((key) => !header.kid || key.kid === header.kid)
+  if (header.kid && !candidates.length) return { error: 'The client assertion key was not found.' }
+  const signed = (header.kid ? candidates : keys).some((jwk) => {
+    if (jwk.alg && jwk.alg !== alg) return false
+    try {
+      const key = createPublicKey({ key: jwk, format: 'jwk' })
+      if (alg === 'ES256') return verify('sha256', data, { key, dsaEncoding: 'ieee-p1363' }, signature)
+      return verify('RSA-SHA256', data, key, signature)
+    } catch {
+      return false
+    }
+  })
+  if (!signed) return { error: 'The client assertion signature does not match the client keys.' }
+  return { jti, expMs: exp * 1000 }
 }
 
 /**
@@ -188,13 +287,49 @@ export function createOAuth({
       response_types_supported: ['code'],
       grant_types_supported: [DEVICE_GRANT, 'authorization_code', 'refresh_token'],
       code_challenge_methods_supported: ['S256'],
-      token_endpoint_auth_methods_supported: ['none'],
-      revocation_endpoint_auth_methods_supported: ['none'],
+      token_endpoint_auth_methods_supported: ['none', 'private_key_jwt'],
+      revocation_endpoint_auth_methods_supported: ['none', 'private_key_jwt'],
       client_id_metadata_document_supported: true,
       authorization_response_iss_parameter_supported: true,
       protected_resources: [`${origin}${capPath}`],
       ...(write ? { scopes_supported: ['read', 'write'] } : {}),
     }
+  }
+
+  const seenAssertions = new Map()
+
+  function rememberAssertion(jti, expMs) {
+    const now = Date.now()
+    for (const [id, exp] of seenAssertions) if (exp <= now) seenAssertions.delete(id)
+    if (seenAssertions.has(jti)) return false
+    seenAssertions.set(jti, expMs)
+    return true
+  }
+
+  /**
+   * Public clients send no assertion (`none`). A client whose metadata publishes
+   * keys may send `private_key_jwt` instead. Either is accepted.
+   */
+  async function authenticateClient(form, audience) {
+    const clientId = form.get('client_id') || ''
+    const secret = form.get('client_secret') || ''
+    if (secret) return { error: 'invalid_client', description: 'This server does not use client secrets. Use none or private_key_jwt.' }
+    const assertion = form.get('client_assertion') || ''
+    const assertionType = form.get('client_assertion_type') || ''
+    if (!assertion && !assertionType) return { clientId }
+    if (assertionType !== JWT_BEARER || !assertion) {
+      return { error: 'invalid_client', description: 'private_key_jwt requires client_assertion_type urn:ietf:params:oauth:client-assertion-type:jwt-bearer and a client_assertion.' }
+    }
+    const found = await fetchClient(clientId, { allowHttpClients, fetchImpl })
+    if (found.error) return { error: 'invalid_client', description: found.error }
+    const keys = await fetchClientKeys(found.doc, { allowHttpClients, fetchImpl })
+    if (!keys.length) return { error: 'invalid_client', description: 'The client document publishes no keys for private_key_jwt.' }
+    const checked = verifyClientAssertion(assertion, { clientId, audience, keys })
+    if (checked.error) return { error: 'invalid_client', description: checked.error }
+    if (!rememberAssertion(`${clientId}\n${checked.jti}`, checked.expMs)) {
+      return { error: 'invalid_client', description: 'This client assertion was already used.' }
+    }
+    return { clientId }
   }
 
   const wants = (scope) => (scope === 'write'
@@ -428,10 +563,12 @@ ${decisionButtons(device?.scope)}
     send(res, 200, { access_token: accessToken, token_type: 'Bearer', expires_in: seconds, refresh_token: refreshToken, scope: scopeString(scope) })
   }
 
-  async function token(req, res) {
+  async function token(req, res, origin) {
     const form = await readForm(req)
     if (!form) return oauthError(res, 400, 'invalid_request', 'The body must be a form.')
-    const clientId = form.get('client_id') || ''
+    const auth = await authenticateClient(form, `${issuer(origin)}/token`)
+    if (auth.error) return oauthError(res, 401, auth.error, auth.description)
+    const clientId = auth.clientId
     const grantType = form.get('grant_type')
 
     if (grantType === DEVICE_GRANT) return deviceToken(res, form)
@@ -462,12 +599,14 @@ ${decisionButtons(device?.scope)}
   }
 
   // Always 200, so a caller cannot probe which tokens exist (RFC 7009).
-  async function revoke(req, res) {
+  async function revoke(req, res, origin) {
     const form = await readForm(req)
     if (!form) return oauthError(res, 400, 'invalid_request', 'The body must be a form.')
+    const auth = await authenticateClient(form, `${issuer(origin)}/revoke`)
+    if (auth.error) return oauthError(res, 401, auth.error, auth.description)
     const presented = form.get('token') || ''
     const grant = await store.grantByToken(presented)
-    if (grant && grant.oauth_client === (form.get('client_id') || '')) {
+    if (grant && grant.oauth_client === auth.clientId) {
       if (grant.grant_id) await store.revokeGrantId(grant.grant_id)
       else await store.revokeGrant(presented)
     }
@@ -580,11 +719,11 @@ ${hint ? `<p class="muted">${escape(hint)}</p>` : ''}
       return true
     }
     if (req.method === 'POST' && url.pathname === `${path}/token`) {
-      await token(req, res)
+      await token(req, res, origin)
       return true
     }
     if (req.method === 'POST' && url.pathname === `${path}/revoke`) {
-      await revoke(req, res)
+      await revoke(req, res, origin)
       return true
     }
     return false

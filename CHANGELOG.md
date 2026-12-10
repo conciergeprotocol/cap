@@ -2,6 +2,13 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 10, 2026, private_key_jwt
+
+Nothing breaks. A public client that sends no assertion still logs in.
+
+- The token endpoint and the revocation endpoint accept `none` and `private_key_jwt`. Metadata lists both in `token_endpoint_auth_methods_supported` and `revocation_endpoint_auth_methods_supported`.
+- `private_key_jwt` applies when the caller's client metadata publishes a `jwks` or `jwks_uri`. The assertion is a JWT, `RS256` or `ES256`, with `iss` and `sub` equal to the `client_id`, `aud` set to the endpoint, `exp` within 5 minutes, and a one-time `jti`. A document with no keys uses `none` only. A document with keys may use either method. Doors do not take a client secret.
+
 ## 1.0 Draft, December 8, 2026, foundation timing
 
 Nothing in the protocol changes. A door that already follows it still passes.
