@@ -24,7 +24,7 @@ See it running: [Marlow](https://marlow.cosmic.site/) is a live vacation-rental 
 | `OAuth` line in `agent.txt` | Tells visiting agents where to log in | Yes |
 | OAuth metadata | Lists your login endpoints at `/.well-known/oauth-authorization-server/...`, and your CAP URL in `protected_resources` | Yes |
 | Code login | The agent shows the person a short code. They enter it on your page and allow access | Yes |
-| Token and revoke endpoints | Issue, renew, and end logins | Yes |
+| Token and revoke endpoints | Issue, renew, and end logins. Public clients use `none`. A client whose metadata publishes keys may use `private_key_jwt` | Yes |
 | Redirect login | For agents that can open a browser and take a callback | Optional |
 | Write scope | Lets the person allow changes, not only reads | Optional |
 | Confirmations | Holds a risky action until the person approves it on your page | With write |

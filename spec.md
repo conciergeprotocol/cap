@@ -274,7 +274,9 @@ Items add no status codes. A door that cannot build them sends the reply without
 
 A public question needs no token. A question about an account needs the person to log in.
 
-Login is OAuth 2.1. The visiting agent is a public client. It has no secret and does not register with the company first. The person types their password only on the company's page. The visiting agent receives a token bound to that person's account and to its own `CAP-From`, and sends it on each request. It never holds the person's password or the company's keys.
+Login is OAuth 2.1. The visiting agent does not register with the company first. The person types their password only on the company's page. The visiting agent receives a token bound to that person's account and to its own `CAP-From`, and sends it on each request. It never holds the person's password or the company's keys.
+
+The token endpoint supports two client authentication methods, and lists both in `token_endpoint_auth_methods_supported`: `none` and `private_key_jwt`. Revocation lists the same two. A public client uses `none`: it sends `client_id` and no secret. A client whose metadata document publishes a `jwks` or `jwks_uri` may use `private_key_jwt` instead. A document with no keys uses `none` only. A document with keys may use either method. The door does not take a client secret.
 
 There are two ways to log in. Every caller can use the **code login** (the device authorization grant, RFC 8628), because it needs only HTTP requests: the agent shows the person a link, the person approves on the company's page, and the agent picks up the token. A caller that can receive a browser redirect may use the **redirect login** (the authorization code flow with PKCE) instead. An owner with an `OAuth` line supports the code login. The redirect login is optional.
 
@@ -361,6 +363,25 @@ The steps:
 3. The caller posts to the `token_endpoint` as a form: `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id`, and `code_verifier`. The response is `access_token`, `token_type: Bearer`, `expires_in`, and `refresh_token`.
 
 A code works once and expires within 10 minutes.
+
+### Client authentication
+
+`none` is the default. The caller sends `client_id` and, for the redirect login, the PKCE `code_verifier`. It does not send `client_secret`.
+
+`private_key_jwt` (RFC 7523) is for a caller that publishes keys. The client metadata document includes either:
+
+```json
+{ "jwks": { "keys": [{ "kty": "EC", "crv": "P-256", "x": "...", "y": "...", "alg": "ES256", "kid": "agent-1" }] } }
+```
+
+or a `jwks_uri` whose document has that `keys` array. The caller then adds two form fields on the token request and on revocation:
+
+```
+client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+client_assertion=<jwt>
+```
+
+The JWT is signed with `RS256` or `ES256` by a key in that set. `alg` `none` is rejected. `iss` and `sub` are the `client_id`. `aud` is the token endpoint on a token request, and the revocation endpoint on revocation. `exp` is within 5 minutes, and `jti` is present and used once. A bad assertion is `401` with `error: invalid_client`, and no token is issued. Omitting the assertion is `none`, including when the document also publishes keys.
 
 ### Access scope
 
@@ -457,7 +478,7 @@ An owner conforms if it:
 4. Returns `202` with `Location` and `Retry-After` when it cannot finish within its wait.
 5. Keeps its limits private. When it will not take more from a caller, it returns `429` with `Retry-After`.
 6. Keeps finished messages for at least 24 hours.
-7. For account questions, publishes OAuth metadata that lists its CAP URL in `protected_resources`, and supports the code login, with no registration. Binds each token to the `CAP-From` that logged in. If it offers the redirect login, it accepts client id metadata documents and requires PKCE with `S256`.
+7. For account questions, publishes OAuth metadata that lists its CAP URL in `protected_resources`, and supports the code login, with no registration. Binds each token to the `CAP-From` that logged in. The token endpoint accepts `none` and, when the caller's metadata publishes a `jwks` or `jwks_uri`, `private_key_jwt`. If it offers the redirect login, it accepts client id metadata documents and requires PKCE with `S256`.
 8. Answers a `GET` on the CAP URL and on `{CAP}/messages` with the [help](#help), and a public question [asked with a GET](#ask-with-a-get). Puts the `Ask` line in `agent.txt`.
 
 ## Caller rules
