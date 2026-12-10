@@ -920,6 +920,16 @@ for (const tool of toolPages) {
   docs.push({ title: tool.title, route: tool.route, path: markdownPath, blurb: tool.description, markdown: text })
 }
 
+const missing = layout({
+  title: 'Page not found',
+  route: '/404',
+  description: 'This address is not a page on the Concierge Agent Protocol site.',
+  body: `<h1>Page not found</h1>
+<p>This address is not a page on this site.</p>
+<p><a href="/">Home</a> · <a href="/docs">Docs</a> · <a href="/directory">Directory</a> · <a href="/agent.txt">agent.txt</a></p>`
+}).replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')
+writeFileSync(join(out, '404.html'), missing)
+
 const indexLines = [
   '# Concierge Agent Protocol',
   '',

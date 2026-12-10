@@ -88,8 +88,7 @@ const server = createServer(async (req, res) => {
   const rel = path.replace(/^\/+/, '')
   const file = join(root, rel)
   if (!inside(file)) {
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
-    res.end('Not found')
+    await notFound(res)
     return
   }
 
@@ -108,12 +107,23 @@ const server = createServer(async (req, res) => {
     return
   }
   if (!target) {
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
-    res.end('Not found')
+    await notFound(res)
     return
   }
   await send(res, target)
 })
+
+async function notFound(res) {
+  const file = join(root, '404.html')
+  if (await exists(file)) {
+    const body = await readFile(file)
+    res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' })
+    res.end(body)
+    return
+  }
+  res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+  res.end('Not found')
+}
 
 async function runApi(handler, req, res) {
   const chunks = []
