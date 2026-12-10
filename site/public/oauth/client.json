@@ -1,0 +1,7 @@
+{
+  "client_id": "https://conciergeprotocol.org/oauth/client.json",
+  "client_name": "CAP Reference Agent",
+  "redirect_uris": ["https://conciergeprotocol.org/oauth/callback"],
+  "cap_from": "agent:cap",
+  "token_endpoint_auth_method": "none"
+}
