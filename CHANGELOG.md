@@ -2,6 +2,15 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 12, 2026, handoff and unknown fields
+
+Nothing breaks. A door that never sends `handoff` is still a valid door. A caller that ignores it still gets the reply.
+
+- A caller ignores a field it does not recognize on a message or a confirmation. That is what lets a later field arrive without a new version.
+- A caller shows a confirmation `url` and `summary` to the person. It does not open the link, approve, or pay, and it does not report the action as done until `status` is `done`.
+- A done message may include `handoff`, with `status` `requested`, `summary`, and an optional `url` on the company's site. A public handoff includes the `url`. A signed-in handoff may omit it when the company follows up with the account. The caller shows the summary and the link, and never says the issue is resolved. The owner does not ask the caller for an email address.
+- The Personal Agent Protocol section notes how confirmations and handoff line up with Poppy operations and with Poppy's live handoff. The field mapping is in `poppy.md`. Poppy's signed approvals remain a roadmap item.
+
 ## 1.0 Draft, December 10, 2026, private_key_jwt
 
 Nothing breaks. A public client that sends no assertion still logs in.
