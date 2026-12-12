@@ -298,7 +298,7 @@ An **owner** conforms if it:
 - [ ] Answers a `GET` on the CAP URL and on `{CAP}/messages` with `200` and the plain-text help, with no headers required
 - [ ] Accepts a public question as `GET {CAP}/messages?from=agent:{id}&message=...`, reads it back with `?from=`, refuses a token on a `GET`, and asks a repeated `GET` once
 - [ ] Returns `200` when it finished within its wait, otherwise `202` with `Location` on the CAP URL's origin and `Retry-After`
-- [ ] Returns only `id`, `status`, `reply` or `error`, `created_at`, and `finished_at`, plus `confirmation` when it holds an action
+- [ ] Returns only the fields in the message table, including `confirmation` when it holds an action and `handoff` when a person should follow up
 - [ ] Answers account questions only with a token for that account. Returns `login_required` without one
 - [ ] Returns `401` for a bad token, and `403` for a token used by a different agent
 - [ ] Publishes OAuth metadata that lists its CAP URL in `protected_resources`, supports the code login with a `device_authorization_endpoint`, and binds each token to the `CAP-From` that logged in
@@ -321,5 +321,7 @@ A **caller** conforms if it:
 - [ ] Sends a short brief, never a password or another company's data
 - [ ] Sets `previous_message_id` only to continue the same conversation
 - [ ] Logs in only through the company's page, with the code login or the redirect login, never asks for the person's password, and never shows the `device_code`
-- [ ] Gives the person a `confirmation` link as it is, and never reports a confirmed action as done until its status is `done`
+- [ ] Shows the person a `confirmation` `url` and `summary` as they are, never opens that `url`, and never reports the action as done until its status is `done`
 - [ ] Logs in, and sends a token, only when the issuer's `protected_resources` lists the door's CAP URL, and never sends a token to a `Location` or redirect on another origin
+- [ ] Ignores a field it does not recognize on a message or a confirmation
+- [ ] Shows a `handoff` summary, and its `url` when set, and never says the issue is resolved or submits that page

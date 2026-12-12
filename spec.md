@@ -50,6 +50,7 @@ An owner also points at the door from the pages an agent already reads. CAP call
 | `reply`       | Text. Set only when `status` is `done`. Links go in the text             |
 | `error`       | `{ code, message }`. Set only when `status` is `failed`                  |
 | `confirmation` | Optional. Set with `done` when an action waits for the person (see [Confirm an action](#confirm-an-action)) |
+| `handoff`     | Optional. Set with `done` when a person at the company should follow up (see [Hand off to a person](#hand-off-to-a-person)) |
 | `items`       | Optional. Set with `done`. Typed records the reply mentions (see [Structured results](#structured-results)) |
 | `as_of`       | Optional. When the owner read the data behind `items`, RFC 3339. Required when any item has a price |
 | `created_at`  |                                                                          |
@@ -411,7 +412,7 @@ A write token does not let an agent delete or pay on its own. When a message ask
 }
 ```
 
-1. The caller gives the person `url` and `summary`. It never says the action is done.
+1. The caller shows the person `url` and `summary`. It does not open the link, approve, or pay. It never says the action is done.
 2. The person opens the link, logged in on the owner's page, and approves or denies. The owner runs an approved action once, as the person, and never twice.
 3. The caller reads `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads. `status` is `pending`, `working`, `done`, `failed`, `denied`, or `expired`. `done` and `failed` may carry `result.message`, written for the person. `done` may also carry `result.reference`, a short id the person can quote, such as an order or booking number.
 
@@ -451,7 +452,29 @@ To hold a purchase, the owner prices it from its own records, freezes the items 
 
 Amounts are decimal strings in `currency`, not numbers. The person pays what the confirmation shows. When the price, the stock, or the tax changes before they pay, the owner ends the old confirmation as `failed`, with a `result.message` that says why, and the caller asks again. The owner never charges a different amount on the old approval. When the payment succeeds, `status` is `done`, and `result.reference` is the order number.
 
-A caller may show a `purchase` as a checkout card: the items, the total, and a button that opens `url`. It says the order is waiting for the person, never that it is placed, until `status` is `done`.
+A caller may show a `purchase` as a checkout card: the items, the total, and a button that opens `url`. It says the order is waiting for the person, never that it is placed, until `status` is `done`. The caller does not open `url` itself.
+
+### Hand off to a person
+
+This is optional. A `done` reply may include `handoff` when the question needs someone at the company. The message is still finished. CAP does not keep it open for a later reply from staff.
+
+```json
+"handoff": {
+  "status": "requested",
+  "url": "https://harborgoods.example/chat",
+  "summary": "The order arrived damaged and the person wants it replaced."
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `status` | `requested`. The only value in this version |
+| `summary` | What the person needs, written for them |
+| `url` | Optional. An https page on the company's site, such as the `Chat` page. A public handoff includes it. A handoff for a signed-in person may omit it when the company follows up with that account |
+
+The caller shows `summary`, and `url` when it is set. It never says the issue is resolved, and it never fills in or submits the page. A caller that does not know `handoff` ignores it.
+
+The owner does not ask the caller for the person's email. For a public question, `url` is where the person continues. For a signed-in question, the owner may record the request against the account and follow up there, and may still include `url`.
 
 ### Use, renew, and revoke
 
@@ -494,8 +517,10 @@ A caller conforms if it:
 7. Sends a short brief in `context`. Never the person's password or another company's data.
 8. Sets `previous_message_id` to the last message when the person is continuing the same conversation, and leaves it off when they start a new one.
 9. Logs in only through the owner's page, with the code login or the redirect login. Never asks the person for their password, and never sends the `device_code` to the person.
-10. Gives the person a `confirmation` link as it is, and never reports a confirmed action as done until its status is `done`.
+10. Shows the person a `confirmation` `url` and `summary` as they are. It never opens that `url`, never approves or pays, and never reports the action as done until `status` is `done`.
 11. Logs in, and sends a token to a CAP URL, only when the issuer's metadata lists that CAP URL in `protected_resources`. Never carries a token or `CAP-From` to a `Location` or redirect on another origin.
+12. Ignores a field it does not recognize on a message or a confirmation.
+13. Shows a `handoff` `summary`, and its `url` when set. It never says the issue is resolved, and never fills in or submits that page.
 
 ## Errors
 
@@ -557,6 +582,8 @@ The endpoint is the `CAP` line exactly, and the door still publishes `agent.txt`
 The two cover different callers. A personal agent that looks for `poppy.json` first finds the door there. Any other agent, such as a coding assistant or a browser agent, finds it from `agent.txt`. Neither has to know the other protocol exists.
 
 **Account questions.** A company can log people in for both from one authorization server. The `OAuth` line in `agent.txt` names the same issuer Poppy uses, and that issuer's `protected_resources` lists the CAP URL, as [Discovery](#discovery) requires. A personal agent signs in with the redirect login, using its Poppy client metadata document as its `client_id` with `cap_from` added. The token is bound to that `CAP-From`, as for any other caller. CAP's `read` and `write` scopes, and its [confirmations](#confirm-an-action), apply on the CAP door whatever Poppy scopes the same person granted elsewhere.
+
+**Actions and handoff.** A [confirmation](#confirm-an-action) is one action waiting for the person, on the company's page. It lines up with a Poppy operation that needs approval: `summary` is what the person is asked to allow, and `url` is where they decide. Poppy's signed user approvals are a roadmap item, not part of Poppy 1.0. CAP does not take a `Poppy-Approval` header, and a confirmation is not a signature. A [handoff](#hand-off-to-a-person) asks for a person at the company and then finishes. Poppy's own conversation can stay open, mark `handoff` as `pending`, and later mark staff replies with `author.type` `human`. An agent with no screen, such as a voice assistant, can carry those replies. CAP cannot, and says so. The field-by-field mapping is in [poppy.md](poppy.md).
 
 ### A2A
 
