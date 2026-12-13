@@ -193,7 +193,7 @@ A purchase is a confirmed action, and the person pays on your page with your own
 1. **Keep the cart on your side.** A cart in `localStorage` or a browser session is out of reach of your agent. Store it against the account, so the person's browser and their agent change the same cart.
 2. **Hold the order.** When the person asks to check out, price the order from your own records, freeze the items and total, and return `confirm` with one `purchase` entry. See [Purchases](spec.md#purchases) for the fields.
 3. **Charge on approval.** Your confirm page shows the order and a pay button that goes to your checkout, for the frozen items and amount only. The status is `working` while the person pays.
-4. **Finish from your payment provider.** When the payment succeeds, mark the confirmation `done` with `result.message` and `result.reference` set to the order number. Do this from the provider's webhook, not only from the return page, because the person may close the tab after paying.
+4. **Finish from your payment provider.** When the payment succeeds, mark the confirmation `done` with `result.message` and `result.reference` set to the order number. Do this from the provider's webhook, not only from the return page, because the person may close the tab after paying. If the price, stock, or tax changes before they pay, mark it `failed` with `result.reason` set to `facts_changed` instead of charging a new amount.
 
 ```js
 return {

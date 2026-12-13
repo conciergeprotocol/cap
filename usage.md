@@ -244,7 +244,7 @@ An action that is hard to undo, such as a cancel, a delete, or a payment, does n
 
 1. Give the person `summary` and `url` as they are. Never say the action is done.
 2. The person approves or denies on the company's page.
-3. Read `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads, until `status` is `done`, `failed`, `denied`, or `expired`. `done` and `failed` carry `result.message`, written for the person.
+3. Read `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads, until `status` is `done`, `failed`, `denied`, or `expired`. `done` and `failed` carry `result.message`, written for the person. A `failed` read with `result.reason` of `facts_changed` means the price or details changed, so ask again for the new terms.
 
 ```json
 { "id": "cfm_4kq...", "status": "done", "summary": "Cancel order hg_1042 (Stride Runner, $120).", "authorization_details": [{ "type": "cancel_order", "order": "hg_1042" }], "expires_at": "2026-10-17T18:10:00.000Z", "result": { "message": "Order hg_1042 is cancelled. The $120 refund goes back to your card in 3 to 5 days." } }
