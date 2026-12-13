@@ -18,7 +18,7 @@ A CAP confirmation holds one action until the person decides on the company's pa
 | `status: pending` | `approval_required` | Poppy returns that as a 403 with the operation. CAP returns the message as `done`, with the confirmation still `pending`. |
 | `status: done` | `performed` | CAP may add `result.reference`, such as an order number, and `result.message`. |
 | `status: denied` | The person declined | Poppy's `approval_declined` is the company refusing to perform, with an optional reason and alternative. That is closer to CAP's `failed`. |
-| `status: failed` | A new revision when the terms change, or a decline | CAP does not charge a different amount on the old approval. The caller asks again. |
+| `status: failed` | A new revision when the terms change, or a decline | `result.reason: facts_changed` marks the first case: the price, a document, or other facts behind the approval changed. CAP does not charge a different amount on the old approval. The caller asks again. |
 | `status: expired` | An approval after `expires_at` is not accepted | |
 | `status: working` | The company must not answer as if a performance failed while it is still running | |
 | One run of an approved action | Section 7: at most one performance | |

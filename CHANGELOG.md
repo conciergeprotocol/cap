@@ -2,6 +2,14 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 13, 2026, confirmation end reason
+
+Nothing breaks. A door that never sends `reason` is still a valid door. A caller that ignores it still reads `failed`.
+
+- A `failed` confirmation may carry `result.reason`, a short code. `facts_changed` means what the person was asked to approve no longer holds, such as a new price or a revised document. The caller asks again. A caller treats a code it does not know as plain `failed`.
+- An owner ending a purchase because the price, stock, or tax changed sets `reason` to `facts_changed`.
+- The owner decides who may approve a confirmation, which need not be the person whose agent asked. `denied` and `expired` do not say who else was asked.
+
 ## 1.0 Draft, December 12, 2026, handoff and unknown fields
 
 Nothing breaks. A door that never sends `handoff` is still a valid door. A caller that ignores it still gets the reply.

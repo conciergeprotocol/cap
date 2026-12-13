@@ -414,9 +414,9 @@ A write token does not let an agent delete or pay on its own. When a message ask
 
 1. The caller shows the person `url` and `summary`. It does not open the link, approve, or pay. It never says the action is done.
 2. The person opens the link, logged in on the owner's page, and approves or denies. The owner runs an approved action once, as the person, and never twice.
-3. The caller reads `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads. `status` is `pending`, `working`, `done`, `failed`, `denied`, or `expired`. `done` and `failed` may carry `result.message`, written for the person. `done` may also carry `result.reference`, a short id the person can quote, such as an order or booking number.
+3. The caller reads `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads. `status` is `pending`, `working`, `done`, `failed`, `denied`, or `expired`. `done` and `failed` may carry `result.message`, written for the person. `done` may also carry `result.reference`, a short id the person can quote, such as an order or booking number. `failed` may also carry `result.reason`, a short code. `facts_changed` means what the person was asked to approve no longer holds, such as a new price or a revised document, and the caller asks again. A caller that does not know a `reason` treats the confirmation as `failed` and shows `result.message`.
 
-A confirmation is visible only to the `CAP-From` and account that asked for it. It expires within 10 minutes if no one decides. Deciding means approving or denying. Work that starts on approval, such as a payment, may run longer, with `status` `working` until it ends. `authorization_details` describes the action in the owner's own types, in the style of Rich Authorization Requests (RFC 9396). The pattern is the one OpenID CIBA uses for approving an action out of band, applied to one action.
+A confirmation is visible only to the `CAP-From` and account that asked for it. The owner decides who may approve it, which need not be the person whose agent asked. `denied` and `expired` do not say who else was asked. It expires within 10 minutes if no one decides. Deciding means approving or denying. Work that starts on approval, such as a payment, may run longer, with `status` `working` until it ends. `authorization_details` describes the action in the owner's own types, in the style of Rich Authorization Requests (RFC 9396). The pattern is the one OpenID CIBA uses for approving an action out of band, applied to one action.
 
 ### Purchases
 
@@ -450,7 +450,7 @@ To hold a purchase, the owner prices it from its own records, freezes the items 
 | `subtotal`, `shipping`, `tax` | Optional |
 | `currency` | ISO 4217 code |
 
-Amounts are decimal strings in `currency`, not numbers. The person pays what the confirmation shows. When the price, the stock, or the tax changes before they pay, the owner ends the old confirmation as `failed`, with a `result.message` that says why, and the caller asks again. The owner never charges a different amount on the old approval. When the payment succeeds, `status` is `done`, and `result.reference` is the order number.
+Amounts are decimal strings in `currency`, not numbers. The person pays what the confirmation shows. When the price, the stock, or the tax changes before they pay, the owner ends the old confirmation as `failed`, with `result.reason` set to `facts_changed` and a `result.message` that says why, and the caller asks again. The owner never charges a different amount on the old approval. When the payment succeeds, `status` is `done`, and `result.reference` is the order number.
 
 A caller may show a `purchase` as a checkout card: the items, the total, and a button that opens `url`. It says the order is waiting for the person, never that it is placed, until `status` is `done`. The caller does not open `url` itself.
 
@@ -519,7 +519,7 @@ A caller conforms if it:
 9. Logs in only through the owner's page, with the code login or the redirect login. Never asks the person for their password, and never sends the `device_code` to the person.
 10. Shows the person a `confirmation` `url` and `summary` as they are. It never opens that `url`, never approves or pays, and never reports the action as done until `status` is `done`.
 11. Logs in, and sends a token to a CAP URL, only when the issuer's metadata lists that CAP URL in `protected_resources`. Never carries a token or `CAP-From` to a `Location` or redirect on another origin.
-12. Ignores a field it does not recognize on a message or a confirmation.
+12. Ignores a field it does not recognize on a message or a confirmation, and treats a `result.reason` it does not recognize as plain `failed`.
 13. Shows a `handoff` `summary`, and its `url` when set. It never says the issue is resolved, and never fills in or submits that page.
 
 ## Errors
