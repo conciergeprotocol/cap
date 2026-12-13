@@ -416,7 +416,9 @@ A write token does not let an agent delete or pay on its own. When a message ask
 2. The person opens the link, logged in on the owner's page, and approves or denies. The owner runs an approved action once, as the person, and never twice.
 3. The caller reads `GET /cap/v1/confirmations/{id}` with the same token and `CAP-From`, waiting `Retry-After` between reads. `status` is `pending`, `working`, `done`, `failed`, `denied`, or `expired`. `done` and `failed` may carry `result.message`, written for the person. `done` may also carry `result.reference`, a short id the person can quote, such as an order or booking number. `failed` may also carry `result.reason`, a short code. `facts_changed` means what the person was asked to approve no longer holds, such as a new price or a revised document, and the caller asks again. A caller that does not know a `reason` treats the confirmation as `failed` and shows `result.message`.
 
-A confirmation is visible only to the `CAP-From` and account that asked for it. The owner decides who may approve it, which need not be the person whose agent asked. `denied` and `expired` do not say who else was asked. It expires within 10 minutes if no one decides. Deciding means approving or denying. Work that starts on approval, such as a payment, may run longer, with `status` `working` until it ends. `authorization_details` describes the action in the owner's own types, in the style of Rich Authorization Requests (RFC 9396). The pattern is the one OpenID CIBA uses for approving an action out of band, applied to one action.
+A confirmation is visible only to the `CAP-From` and account that asked for it. The owner decides who may approve it, which need not be the person whose agent asked. `denied` and `expired` do not say who else was asked. A confirmation expires within 10 minutes if no one decides. Deciding means approving or denying. Work that starts on approval, such as a payment, may run longer, with `status` `working` until it ends.
+
+`failed` means the action did not take effect, so the caller may ask again. When the owner cannot tell whether it took effect, such as after a payment request times out, the status stays `working` until the owner knows, then becomes `done` or `failed`. A `done` or `failed` confirmation does not change again. `authorization_details` describes the action in the owner's own types, in the style of Rich Authorization Requests (RFC 9396). The pattern is the one OpenID CIBA uses for approving an action out of band, applied to one action.
 
 ### Purchases
 
@@ -503,6 +505,7 @@ An owner conforms if it:
 6. Keeps finished messages for at least 24 hours.
 7. For account questions, publishes OAuth metadata that lists its CAP URL in `protected_resources`, and supports the code login, with no registration. Binds each token to the `CAP-From` that logged in. The token endpoint accepts `none` and, when the caller's metadata publishes a `jwks` or `jwks_uri`, `private_key_jwt`. If it offers the redirect login, it accepts client id metadata documents and requires PKCE with `S256`.
 8. Answers a `GET` on the CAP URL and on `{CAP}/messages` with the [help](#help), and a public question [asked with a GET](#ask-with-a-get). Puts the `Ask` line in `agent.txt`.
+9. Ends a confirmation as `failed` only when the action did not take effect. Keeps it `working` while the outcome is unknown.
 
 ## Caller rules
 

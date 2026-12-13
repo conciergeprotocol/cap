@@ -91,7 +91,7 @@ If you cannot keep polling, ask the person to tell you once they have allowed ac
 Confirm an action
 Some changes, such as deletes and payments, wait for the person. Then the done message also has confirmation, with id, url, and summary. Show the person the url and summary, and say it happens once they approve. Do not open the url, and do not approve or pay yourself. Never say it is done yet. Then read:
 GET {CAP}/confirmations/{id}
-with the same headers and token, waiting Retry-After between reads. status pending or working: keep waiting. done: tell the person it is done, with result.reference if set. denied or expired: tell the person nothing changed. failed: tell the person it did not go through, with result.message if set. If result.reason is facts_changed, the price or details changed: ask again for the new terms.
+with the same headers and token, waiting Retry-After between reads. status pending or working: keep waiting, and do not ask again. working can last a while, such as a payment that is settling. done: tell the person it is done, with result.reference if set. denied or expired: tell the person nothing changed. failed: tell the person it did not go through, with result.message if set. If result.reason is facts_changed, the price or details changed: ask again for the new terms.
 
 Handoff
 A done message may include handoff, with status requested, summary, and sometimes url. Show the person the summary, and the url when it is set. Never say the issue is resolved, and never fill in or submit that page.
