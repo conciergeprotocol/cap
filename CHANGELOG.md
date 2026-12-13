@@ -2,6 +2,13 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 13, 2026, what failed means
+
+An owner that marked a confirmation `failed` when it could not tell whether the action took effect changes that case to `working`. Callers change nothing.
+
+- `failed` means the action did not take effect, so the caller may ask again. When the owner cannot tell, such as after a payment request times out, the confirmation stays `working` until the owner knows. A `done` or `failed` confirmation does not change again.
+- New owner rule 9: end a confirmation as `failed` only when the action did not take effect.
+
 ## 1.0 Draft, December 13, 2026, confirmation end reason
 
 Nothing breaks. A door that never sends `reason` is still a valid door. A caller that ignores it still reads `failed`.

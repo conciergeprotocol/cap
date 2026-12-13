@@ -20,7 +20,7 @@ A CAP confirmation holds one action until the person decides on the company's pa
 | `status: denied` | The person declined | Poppy's `approval_declined` is the company refusing to perform, with an optional reason and alternative. That is closer to CAP's `failed`. |
 | `status: failed` | A new revision when the terms change, or a decline | `result.reason: facts_changed` marks the first case: the price, a document, or other facts behind the approval changed. CAP does not charge a different amount on the old approval. The caller asks again. |
 | `status: expired` | An approval after `expires_at` is not accepted | |
-| `status: working` | The company must not answer as if a performance failed while it is still running | |
+| `status: working` | The company must not answer as if a performance failed while it is still running | CAP also stays `working` when the company cannot tell whether the action took effect, such as a payment that timed out. `failed` means it did not. |
 | One run of an approved action | Section 7: at most one performance | |
 | No `Poppy-Approval` header | The personal agent resubmits the request with `Poppy-Approval`, `approver` of `user` or `agent` | CAP does not accept that header. The person approves on the company's page. |
 | No signature | Operations 8.1: signed user approvals are on the roadmap | CAP does not add a key or a signature to a confirmation. |
