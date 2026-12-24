@@ -27,6 +27,7 @@ See it running: [Marlow](https://marlow.cosmic.site/) is a live vacation-rental 
 | Token and revoke endpoints | Issue, renew, and end logins. Public clients use `none`. A client whose metadata publishes keys may use `private_key_jwt` | Yes |
 | Redirect login | For agents that can open a browser and take a callback | Optional |
 | Write scope | Lets the person allow changes, not only reads | Optional |
+| Profile | `userinfo_endpoint` returns `name`, `email`, and `picture` for the logged-in person | Optional |
 | Confirmations | Holds a risky action until the person approves it on your page | With write |
 
 The [reference server](reference/README.md) implements every row. The [store example](examples/store) uses all of them in about 150 lines.
