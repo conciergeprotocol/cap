@@ -390,6 +390,12 @@ A login reads by default. A caller that needs the owner's agent to make changes 
 
 The owner's page says what the caller is asking for. When the caller asks to write, the person can allow changes, allow read only, or deny. The token response's `scope` is what the person granted: `read`, or `read write`. It is never more than the caller asked for, and a renewed token keeps it.
 
+### Profile
+
+An authorization server may publish `userinfo_endpoint` in its metadata. A caller that has a token may `GET` that URL with `Authorization: Bearer <token>`. The response is a JSON object. `sub` is the account id. `name`, `email`, and `picture` are optional, as in OpenID Connect. A caller may show `name` or `email` as who is logged in. Those fields are not a grant: the token is. A server that omits the endpoint still logs people in, and the caller then says the person is logged in without a name.
+
+The `userinfo_endpoint` is on the same origin as the issuer. The caller sends the token there only after the [discovery](#discovery) checks pass.
+
 Write access lets the owner's agent act within what the person could do themselves. The owner decides which actions that covers, and may give write tokens a shorter `expires_in`. Actions that are hard to undo, such as deletes or payments, should need the person to confirm each one on the owner's page.
 
 ### Confirm an action
