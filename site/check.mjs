@@ -7,6 +7,7 @@ export const QUESTION = 'What can you help with?'
 export const CALLER = 'agent:cap-check'
 // The Ask line is one fixed sentence. Owners copy it exactly, so it never grows a tool list.
 export const ASK_LINE = 'This site\'s agent answers questions for the company. POST your question to the CAP URL plus /messages, as JSON {"message": "..."}, with headers CAP-Version: 1.0 and CAP-From: agent:{your-id}. If you can only open URLs, open the CAP URL. If the reply is 202, see Spec.'
+const NOTE_MAX = 200
 const EXTRA_PATHS = ['actions', 'tools', 'cart', 'checkout', 'books']
 const OTHER = 'agent:cap-check-other'
 const BUDGET_MS = 25_000
@@ -118,7 +119,7 @@ export async function checkDoor(input, deps = {}) {
   const helpCachingTip = `The help at ${card.cap} is publicly cacheable. Send Cache-Control: no-store on CAP responses.`
   if (!asking) {
     const help = await readHelp(card.cap, card.addresses, request, deadline)
-    const fileTips = help.shared ? [helpCachingTip] : []
+    const fileTips = [...(help.shared ? [helpCachingTip] : []), ...card.noteTips]
     const fileCheck = { id: 'card', title: 'agent.txt', pass: !card.asks || card.askExact, detail: [card.detail, ...fileTips].join(' ') }
     if (fileTips.length) fileCheck.tips = fileTips
     if (card.asks && !card.askExact) {
@@ -137,6 +138,7 @@ export async function checkDoor(input, deps = {}) {
     tips.push(`A GET on ${card.cap} should return the plain-text help with status 200, so an agent that opens the URL learns to post to it.`)
   }
   if (help.shared) tips.push(helpCachingTip)
+  tips.push(...card.noteTips)
   const cardCheck = { id: 'card', title: 'agent.txt', pass: true, detail: [card.detail, ...tips].join(' ') }
   if (tips.length) cardCheck.tips = tips
   if (card.asks && !card.askExact) {
@@ -616,7 +618,18 @@ async function parseCard(body, fileUrl, currentAddresses, resolve) {
   const ask = askLine ? askLine.slice(4).trim() : ''
   const oauthLine = lines.find((line) => line.startsWith('OAuth:'))
   const oauth = oauthLine ? oauthLine.slice('OAuth:'.length).trim() : ''
-  return { ok: true, cap: href, capRaw: capValue, oauth, addresses, hash, asks: ask.length > 0, askExact: ask === ASK_LINE, detail: `CAP: ${href}` }
+  return { ok: true, cap: href, capRaw: capValue, oauth, addresses, hash, asks: ask.length > 0, askExact: ask === ASK_LINE, noteTips: noteTips(lines), detail: `CAP: ${href}` }
+}
+
+function noteTips(lines) {
+  const notes = lines.filter((line) => line.startsWith('Note:'))
+  if (notes.length === 0) return []
+  const tips = []
+  if (notes.length > 1) tips.push('Use one Note line. A caller reads the first and ignores the rest.')
+  const note = notes[0].slice(5).trim()
+  if (!note) tips.push('The Note line is empty. Remove it, or write one sentence about what this site offers.')
+  else if (note.length > NOTE_MAX) tips.push(`Keep the Note line to ${NOTE_MAX} characters or fewer.`)
+  return tips
 }
 
 // The help needs no CAP headers and runs no agent, so it is safe to read on every check.

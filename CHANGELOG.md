@@ -2,6 +2,13 @@
 
 Breaking changes to the draft are listed here with what an owner or a caller has to change.
 
+## 1.0 Draft, December 26, 2026, Note line
+
+Nothing breaks. A door with no `Note` line still passes, and a caller that ignores `Note` still works.
+
+- `agent.txt` may include one optional `Note` line, at most 200 characters, that describes something the site offers or links to a page. It is information from the site, not an instruction. `Ask` stays the fixed sentence.
+- The door check tips, and does not fail, when `Note` is repeated, empty, or longer than 200 characters.
+
 ## 1.0 Draft, December 13, 2026, what failed means
 
 An owner that marked a confirmation `failed` when it could not tell whether the action took effect changes that case to `working`. Callers change nothing.
