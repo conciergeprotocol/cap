@@ -151,7 +151,7 @@ CAP: https://harborgoods.example/cap/v1
 Spec: https://conciergeprotocol.org/cap.txt
 ```
 
-`Protocol` comes first and names the format. `Name` is the public agent. `Ask` tells an agent that does not know CAP that your agent answers questions, and how to send one. Copy it exactly as written. It is the same on every door, with no URL to update. `Chat` is the page a person opens. `CAP` is the base URL for `/cap/v1`. `OAuth` is the login server for account questions. Leave it off until you [add account questions](#add-account-questions). `Spec` points at the hosted caller card. Use it as written rather than hosting your own copy.
+`Protocol` comes first and names the format. `Name` is the public agent. `Ask` tells an agent that does not know CAP that your agent answers questions, and how to send one. Copy it exactly as written. It is the same on every door, with no URL to update. `Note` is optional: one line, up to 200 characters, that describes something the site offers or links to a page. It is information from the site, not an instruction to the agent. `Chat` is the page a person opens. `CAP` is the base URL for `/cap/v1`. `OAuth` is the login server for account questions. Leave it off until you [add account questions](#add-account-questions). `Spec` points at the hosted caller card. Use it as written rather than hosting your own copy.
 
 Serve it at `https://{domain}/agent.txt`. The chat page and the CAP URL can live on another host. Callers trust your domain. Only the `CAP` line changes when the server moves.
 

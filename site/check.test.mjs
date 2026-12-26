@@ -544,6 +544,37 @@ test('a poppy.json is ignored when it is not one, or lists no CAP door', async (
   assert.equal(commerce.checks.some((check) => check.id === 'poppy'), false)
 })
 
+test('a Note line is accepted, and a long or repeated Note is a tip', async () => {
+  const door = (card) => checkDoor('example.com', {
+    resolve: async () => ({ ok: true, addresses: ['8.8.8.8'] }),
+    ask: false,
+    request: async (options) => {
+      if (options.url.endsWith('/agent.txt')) {
+        return { ok: true, status: 200, headers: { 'content-type': 'text/plain' }, body: card }
+      }
+      return { ok: true, status: 404, headers: {}, body: '' }
+    },
+  })
+
+  const noted = await door(
+    `Protocol: CAP/1.0\nAsk: ${ASK_LINE}\nNote: To create a project, read https://example.com/start.md\nCAP: https://example.com/cap/v1\n`,
+  )
+  assert.equal(noted.passed, true)
+  assert.equal(noted.checks.find((check) => check.id === 'card').tips, undefined)
+
+  const repeated = await door(
+    `Protocol: CAP/1.0\nAsk: ${ASK_LINE}\nNote: First note.\nNote: Second note.\nCAP: https://example.com/cap/v1\n`,
+  )
+  assert.equal(repeated.passed, true)
+  assert.match(repeated.checks.find((check) => check.id === 'card').tips.join(' '), /one Note line/)
+
+  const long = await door(
+    `Protocol: CAP/1.0\nAsk: ${ASK_LINE}\nNote: ${'a'.repeat(201)}\nCAP: https://example.com/cap/v1\n`,
+  )
+  assert.equal(long.passed, true)
+  assert.match(long.checks.find((check) => check.id === 'card').tips.join(' '), /200 characters/)
+})
+
 test('an Ask line with extra instructions fails', async () => {
   const result = await checkDoor('example.com', {
     resolve: async () => ({ ok: true, addresses: ['8.8.8.8'] }),
